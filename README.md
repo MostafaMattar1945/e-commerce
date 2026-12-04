@@ -1,34 +1,117 @@
-# Real-time E-commerce Sales Analytics
+# Real-time E-commerce Sales Analytics (Kafka + NiFi + Spark + MySQL)
 
-End-to-end real-time data pipeline built with **Apache Kafka (KRaft)**, **Apache NiFi**, **Spark Structured Streaming (PySpark)**, and **MySQL 8.4** — running 100% portably on Windows without admin rights.
+End-to-end real-time data pipeline over e-commerce clickstream events (`2020-Feb.csv` / `sample_20k.csv`), running **100% portably on Windows without admin rights**.
 
-## Prerequisites
-- Windows 10/11 (no admin rights required)
-- Internet connection + ~8 GB free disk space
-- **Short path with no spaces** (e.g. `C:\work\ecom-rt`)
+```
+CSV -> Python Producer -> Kafka (raw-events) -> Apache NiFi (Ecom-ETL)
+  -> Kafka (clean-events / rejected-events) -> Spark Structured Streaming -> MySQL 8.4
+```
 
-## 10-Minute Quick Start
+---
+
+## 1. Prerequisites
+- **OS:** Windows 10 or 11 (no admin rights required)
+- **Network:** Internet access (for first-time portable tool downloads)
+- **Disk space:** ~8 GB free
+- **Path rule:** Clone into a **short path with NO spaces** (e.g. `C:\work\ecom-rt`). Kafka `.bat` scripts and Windows `MAX_PATH` fail if the path contains spaces.
+
+---
+
+## 2. First-Time Setup (New Device)
+
+1. **Clone the repository:**
+   ```powershell
+   git clone https://github.com/MostafaMattar1945/e-commerce.git C:\work\ecom-rt
+   cd C:\work\ecom-rt
+   ```
+
+2. **Run the portable toolchain installer:**
+   ```powershell
+   powershell -NoProfile -ExecutionPolicy Bypass -File scripts\setup.ps1
+   ```
+   This downloads and extracts `uv`, Temurin JDK 21, Kafka 4.3.2, NiFi 2.12.0, MySQL 8.4.0, and Python 3.11 (`.venv/`) into `.tools/`, and creates `.env` from `.env.example`.
+
+3. **(Optional) Full dataset:**
+   Download `2020-Feb.csv` from Kaggle (see [data/README.md](data/README.md)) and place it at `data/2020-Feb.csv`. A 20,000-row sample (`data/sample_20k.csv`) is already included so you can test immediately.
+
+---
+
+## 3. Running the Pipeline
+
+Run all commands from the repository root (`C:\work\ecom-rt`).
+
+### Step 1 — Start Kafka & MySQL and create topics
 ```powershell
-# 1. Clone and enter a short, space-free path
-git clone https://github.com/MostafaMattar1945/e-commerce.git C:\work\ecom-rt
-cd C:\work\ecom-rt
-
-# 2. Download & unpack portable tools (uv, JDK 21, Kafka, NiFi, MySQL, Python 3.11)
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts\setup.ps1
-
-# 3. Start Kafka + MySQL and create topics
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\start-all.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\create-topics.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\status.ps1
+```
+Verify that **Kafka Broker (port 9092)** and **MySQL (port 3307)** show `[UP]`.
 
-# 4. Start NiFi and import/build the ETL flow
+### Step 2 — Start Apache NiFi & deploy the `Ecom-ETL` flow
+```powershell
 . .\scripts\env.ps1
 Start-Process -FilePath "$env:NIFI_HOME\bin\nifi.cmd" -ArgumentList "start" -WindowStyle Hidden
-# Wait until port 8443 is UP (scripts\status.ps1), then:
+```
+Wait ~60–90 seconds until `scripts\status.ps1` shows **NiFi UI/API (port 8443)** `[UP]`, then import/start the flow:
+```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build-nifi-flow.ps1 --import
+```
+*(If NiFi generated a random username/password on first start in `.tools\nifi\nifi-2.12.0\logs\nifi-app.log`, update `NIFI_USER` and `NIFI_PASSWORD` in `.env` before running `build-nifi-flow.ps1`.)*
 
-# 5. Start Spark Streaming (Terminal 1) and Producer (Terminal 2)
+### Step 3 — View the NiFi Flow Canvas (Optional)
+1. Open **`https://localhost:8443/nifi`** in your browser.
+2. Accept the self-signed certificate warning (*Advanced -> Proceed to localhost*).
+3. Sign in with `NIFI_USER` / `NIFI_PASSWORD` from `.env`.
+4. Double-click the **`Ecom-ETL`** Process Group to inspect the live processors and queues.
+
+### Step 4 — Start Spark Structured Streaming (Terminal 2)
+```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\run-spark.ps1 -v
+```
+*(First run downloads `spark-sql-kafka-0-10_2.13` into `.tools/ivy`.)*
+
+### Step 5 — Run the Kafka Producer (Terminal 3)
+```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\run-producer.ps1 --csv data/sample_20k.csv --max-rows 20000 --rate 500
 ```
 
-See [docs/runbook.md](docs/runbook.md) for live MySQL queries, [docs/architecture.md](docs/architecture.md) for the event walk-through, and [docs/discussion-qa.md](docs/discussion-qa.md) for the 5-minute demo script and Q&A.
+---
+
+## 4. Inspecting Results in MySQL
+
+```powershell
+. .\scripts\env.ps1
+& "$env:MYSQL_HOME\bin\mysql.exe" -h 127.0.0.1 -P 3307 -u bigdata -pChangeMe ecom_rt -e "
+  SELECT * FROM vw_conversion_summary;
+  SELECT * FROM vw_top_products_latest LIMIT 5;
+  SELECT COUNT(*) AS abandoned_carts FROM vw_abandoned_carts;
+"
+```
+
+### Optional: Streamlit Dashboard
+```powershell
+. .\scripts\env.ps1
+.venv\Scripts\streamlit.exe run dashboard\app.py
+```
+
+---
+
+## 5. Stopping & Resetting
+- **Stop all services:**
+  ```powershell
+  powershell -NoProfile -ExecutionPolicy Bypass -File scripts\stop-all.ps1
+  ```
+- **Reset all local data/checkpoints (requires `-Force`):**
+  ```powershell
+  powershell -NoProfile -ExecutionPolicy Bypass -File scripts\reset.ps1 -Force
+  ```
+
+---
+
+## 6. Further Documentation
+- [docs/architecture.md](docs/architecture.md) — Architecture diagram & single-event journey
+- [docs/nifi-flow.md](docs/nifi-flow.md) — NiFi controller services & processor breakdown
+- [docs/spark-jobs.md](docs/spark-jobs.md) — Spark streaming queries & MySQL upserts
+- [docs/discussion-qa.md](docs/discussion-qa.md) — 5-minute demo script & 30+ Q&As
+- [docs/new-device-setup.md](docs/new-device-setup.md) — Quick handoff checklist
