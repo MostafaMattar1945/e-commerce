@@ -18,3 +18,8 @@
 - **Kafka:** KRaft single-broker (`localhost:9092`, controller `9093`); patched `kafka-run-class.bat` wildcard classpath for Windows command-line length; `raw-events` (3), `clean-events` (3), `rejected-events` (1) topics created.
 - **MySQL:** Portable MySQL 8.4.0 on port `3307`; `ecom_rt` DB, `bigdata` user, 6 tables (`sql/schema.sql`) and 5 views (`sql/views.sql`) applied.
 - **Acceptance:** `status.ps1` shows Kafka & MySQL UP; `tests/smoke_kafka.ps1` passed.
+
+## Phase 3 — Producer (`producer/producer.py`)
+- **Status:** Done
+- **Built:** `producer/producer.py` (chunked CSV reader, `NaN` -> `null`, `user_session` partition key, `acks='all'`, rate/speedup throttling, SIGINT flush), `scripts/run-producer.ps1`, `data/README.md`, and `data/sample_20k.csv`.
+- **Acceptance:** `--max-rows 1000` published 1,000 messages (`325 + 345 + 330 = 1000` across 3 partitions); `kafka-console-consumer` confirmed 9-field JSON with `null` for empty fields.
