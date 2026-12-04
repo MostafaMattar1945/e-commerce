@@ -1,0 +1,8 @@
+kafka-python==2.2.15
+pandas
+pyspark==4.2.1
+pymysql
+cryptography
+requests
+python-dotenv
+pytest
