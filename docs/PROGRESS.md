@@ -33,3 +33,7 @@
 - **Status:** Done
 - **Built:** `spark/common.py`, `spark/stream_analytics.py` (6 streaming queries: `sales_per_minute`, `event_counts_per_minute`, `product_window_stats`, `category_sales_window`, `session_funnel`, `rejected_counts`), `scripts/run-spark.ps1`, `docs/spark-jobs.md`.
 - **Verified:** `winutils.exe` + `hadoop.dll` installed in `.tools/hadoop/bin`, `spark-sql-kafka-0-10_2.13:4.2.1` cached in `.tools/ivy`, `SparkSession` (`4.2.1`) started cleanly.
+
+## Phase 6 — Runbook & Reset
+- **Status:** Done
+- **Built:** `docs/runbook.md` (end-to-end startup, live MySQL view queries, shutdown) and `scripts/reset.ps1` (safe `-Force` state reset).
