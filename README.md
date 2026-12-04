@@ -7,6 +7,44 @@ CSV -> Python Producer -> Kafka (raw-events) -> Apache NiFi (Ecom-ETL)
   -> Kafka (clean-events / rejected-events) -> Spark Structured Streaming -> MySQL 8.4
 ```
 
+```mermaid
+flowchart TB
+    subgraph S1["1. Ingestion (Python Producer)"]
+        CSV["data/sample_20k.csv<br/>(or data/2020-Feb.csv)"] -->|"read_csv(chunksize=10000)"| PROD["producer/producer.py<br/>(launched by scripts/run-producer.ps1)"]
+    end
+
+    subgraph S2["2. Raw Message Bus (Kafka KRaft)"]
+        PROD -->|"JSON, key=user_session, acks=all"| RAW["Kafka Topic: raw-events (3 partitions)<br/>config/kafka-server.properties"]
+    end
+
+    subgraph S3["3. Real-Time ETL (Apache NiFi: Ecom-ETL)"]
+        RAW -->|"ConsumeKafka_Raw"| EVAL["EvaluateJsonPath_Fields<br/>(extract ev_* attributes)"]
+        EVAL -->|"matched"| ATTR["UpdateAttribute_Validate<br/>(set reject_reason)"]
+        ATTR --> ROUTE["RouteOnAttribute_ValidOrInvalid"]
+        ROUTE -->|"unmatched (valid)"| UCLEAN["UpdateRecord_Clean<br/>(fill 'unknown' + processed_at)"]
+        ROUTE -->|"invalid"| UREJ["UpdateRecord_Rejected<br/>(add reject_reason)"]
+        EVAL -->|"failure / unmatched"| PUBREJ
+        UCLEAN --> PUBCLEAN["PublishKafka_Clean"]
+        UREJ --> PUBREJ["PublishKafka_Rejected"]
+    end
+
+    subgraph S4["4. Cleaned & Rejected Streams (Kafka)"]
+        PUBCLEAN --> CLEAN["Kafka Topic: clean-events (3 partitions)"]
+        PUBREJ --> REJ["Kafka Topic: rejected-events (1 partition)"]
+    end
+
+    subgraph S5["5. Stream Analytics (Spark Structured Streaming)"]
+        CLEAN -->|"readStream + 10m watermark"| SPARK["spark/stream_analytics.py<br/>+ spark/common.py<br/>(launched by scripts/run-spark.ps1)"]
+        REJ -->|"readStream"| SPARK
+    end
+
+    subgraph S6["6. Storage & Analytics Views (MySQL 8.4)"]
+        SPARK -->|"foreachBatch pymysql upserts"| TABLES["sql/schema.sql (6 tables):<br/>sales_per_minute, event_counts_per_minute,<br/>product_window_stats, category_sales_window,<br/>session_funnel, rejected_counts"]
+        TABLES --> VIEWS["sql/views.sql (5 views):<br/>vw_top_products_latest, vw_product_trend,<br/>vw_abandoned_carts, vw_conversion_summary,<br/>vw_conversion_hourly"]
+        VIEWS --> DASH["dashboard/app.py<br/>(optional Streamlit UI)"]
+    end
+```
+
 ---
 
 ## 1. Prerequisites
