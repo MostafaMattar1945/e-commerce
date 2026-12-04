@@ -1,0 +1,27 @@
+# Tools, data, downloads, venv, logs, checkpoints, reference
+.tools/
+.data/
+.downloads/
+.venv/
+logs/
+reference/
+checkpoints/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Secrets & local env
+.env
+
+# Data (never commit the 488 MB dataset; sample_20k.csv IS committed)
+data/*.csv
+!data/sample_20k.csv
+
+# Archives & logs
+*.zip
+*.tgz
+*.tar.gz
+*.log
