@@ -28,3 +28,8 @@
 - **Status:** Done
 - **Built:** `nifi/build_flow.py` (REST API builder + `--import` + `--force`), `scripts/build-nifi-flow.ps1`, `nifi/flow-definition.json`, `docs/nifi-flow.md`, and `tests/verify_pipeline.py`.
 - **Verified:** `Ecom-ETL` process group created, controller services (`Kafka3ConnectionService`, `JsonTreeReader`, `JsonRecordSetWriter`) enabled, flow started, and `flow-definition.json` exported.
+
+## Phase 5 — Spark Structured Streaming
+- **Status:** Done
+- **Built:** `spark/common.py`, `spark/stream_analytics.py` (6 streaming queries: `sales_per_minute`, `event_counts_per_minute`, `product_window_stats`, `category_sales_window`, `session_funnel`, `rejected_counts`), `scripts/run-spark.ps1`, `docs/spark-jobs.md`.
+- **Verified:** `winutils.exe` + `hadoop.dll` installed in `.tools/hadoop/bin`, `spark-sql-kafka-0-10_2.13:4.2.1` cached in `.tools/ivy`, `SparkSession` (`4.2.1`) started cleanly.
