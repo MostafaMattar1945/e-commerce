@@ -23,3 +23,8 @@
 - **Status:** Done
 - **Built:** `producer/producer.py` (chunked CSV reader, `NaN` -> `null`, `user_session` partition key, `acks='all'`, rate/speedup throttling, SIGINT flush), `scripts/run-producer.ps1`, `data/README.md`, and `data/sample_20k.csv`.
 - **Acceptance:** `--max-rows 1000` published 1,000 messages (`325 + 345 + 330 = 1000` across 3 partitions); `kafka-console-consumer` confirmed 9-field JSON with `null` for empty fields.
+
+## Phase 4 — NiFi ETL (`nifi/build_flow.py`)
+- **Status:** Done
+- **Built:** `nifi/build_flow.py` (REST API builder + `--import` + `--force`), `scripts/build-nifi-flow.ps1`, `nifi/flow-definition.json`, `docs/nifi-flow.md`, and `tests/verify_pipeline.py`.
+- **Verified:** `Ecom-ETL` process group created, controller services (`Kafka3ConnectionService`, `JsonTreeReader`, `JsonRecordSetWriter`) enabled, flow started, and `flow-definition.json` exported.
