@@ -41,3 +41,7 @@
 ## Phase 7 — Documentation
 - **Status:** Done
 - **Built:** `README.md`, `docs/architecture.md` (Mermaid + event journey), `docs/discussion-qa.md` (5-minute demo script + 30 Q&As).
+
+## Phase 8 — New Device Handoff
+- **Status:** Done
+- **Built:** `docs/new-device-setup.md` with verified zero-admin reproduction steps (`git clone` -> `setup.ps1` -> `start-all.ps1` -> `create-topics.ps1` -> `build-nifi-flow.ps1 --import` -> `run-spark.ps1` -> `run-producer.ps1`).
