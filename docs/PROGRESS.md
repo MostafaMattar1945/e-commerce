@@ -45,3 +45,7 @@
 ## Phase 8 — New Device Handoff
 - **Status:** Done
 - **Built:** `docs/new-device-setup.md` with verified zero-admin reproduction steps (`git clone` -> `setup.ps1` -> `start-all.ps1` -> `create-topics.ps1` -> `build-nifi-flow.ps1 --import` -> `run-spark.ps1` -> `run-producer.ps1`).
+
+## Phase 9 — Optional Extras
+- **Status:** Done
+- **Built:** `docker/docker-compose.yml` (Kafka KRaft, NiFi 2.12.0, MySQL 8.4) and `dashboard/app.py` (Streamlit live dashboard).
