@@ -37,3 +37,7 @@
 ## Phase 6 — Runbook & Reset
 - **Status:** Done
 - **Built:** `docs/runbook.md` (end-to-end startup, live MySQL view queries, shutdown) and `scripts/reset.ps1` (safe `-Force` state reset).
+
+## Phase 7 — Documentation
+- **Status:** Done
+- **Built:** `README.md`, `docs/architecture.md` (Mermaid + event journey), `docs/discussion-qa.md` (5-minute demo script + 30 Q&As).
