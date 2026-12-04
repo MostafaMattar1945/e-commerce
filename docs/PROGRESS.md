@@ -12,3 +12,9 @@
 - **Installed into `.tools/`:** `uv`, Temurin JDK `21.0.13.1`, Kafka `4.3.2`, NiFi `2.12.0`, MySQL `8.4.0`.
 - **Python `.venv/`:** Python 3.11.18 via `uv`, `pyspark==4.2.1`, `kafka-python==2.2.15`, `pandas`, `pymysql`, `cryptography`, `requests`, `python-dotenv`, `pytest`.
 - **Acceptance:** `java -version` = 21 from `.tools/jdk`, `.venv` imports (`pyspark, kafka, pymysql, pandas`) passed.
+
+## Phase 2 — Kafka (KRaft) + MySQL Up
+- **Status:** Done
+- **Kafka:** KRaft single-broker (`localhost:9092`, controller `9093`); patched `kafka-run-class.bat` wildcard classpath for Windows command-line length; `raw-events` (3), `clean-events` (3), `rejected-events` (1) topics created.
+- **MySQL:** Portable MySQL 8.4.0 on port `3307`; `ecom_rt` DB, `bigdata` user, 6 tables (`sql/schema.sql`) and 5 views (`sql/views.sql`) applied.
+- **Acceptance:** `status.ps1` shows Kafka & MySQL UP; `tests/smoke_kafka.ps1` passed.
