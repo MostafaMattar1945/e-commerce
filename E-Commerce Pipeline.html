@@ -336,6 +336,13 @@
   }
   .nifi-img-full { grid-column: 1 / -1; }
   .nifi-img-full img { max-height: 220px; object-fit: contain; background: #1a1a2e; }
+
+  .svg-wrap { direction: ltr; overflow-x: auto; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; margin: 12px 0; }
+  .svg-wrap svg { display: block; margin: 0 auto; max-width: 100%; height: auto; font-family: "Segoe UI", Tahoma, sans-serif; }
+  figcaption { font-size: 13px; color: #475569; text-align: center; margin-top: 6px; }
+  .toc-box { max-width: 860px; margin: 0 auto 28px; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px 24px; }
+  .toc-box a { color: #2563eb; text-decoration: none; margin-left: 14px; font-size: 14px; font-weight: 600; }
+  .quirks-box { max-width: 860px; margin: 24px auto; background: #fffbeb; border: 1px solid #fde68a; border-radius: 12px; padding: 20px 24px; }
 </style>
 </head>
 <body>
@@ -365,6 +372,18 @@
 </div>
 
 <!-- SUMMARY TABLE -->
+
+<div class="toc-box">
+  <strong>فهرس سريع:</strong>
+  <a href="#m1">1. Architecture</a>
+  <a href="#m2">2. Producer</a>
+  <a href="#m3">3. NiFi Read/Filter</a>
+  <a href="#m4">4. NiFi Prepare/Publish</a>
+  <a href="#m5">5. Spark Setup</a>
+  <a href="#m6">6. Spark Agg/Write</a>
+  <a href="#m7">7. SQLite &amp; Analysis</a>
+  <a href="#quirks">Known Quirks</a>
+</div>
 <div class="summary-table">
   <h2>ملخص التقسيم</h2>
   <table>
@@ -426,7 +445,7 @@
 <!-- ==================== MEMBER 1 ==================== -->
 <div class="member-card">
   <div class="member-header">
-    <div class="member-num" style="background:#3b82f6">1</div>
+    <div id="m1" class="member-num" style="background:#3b82f6">1</div>
     <div class="member-title">
       <h2>Overall Architecture + Pipeline Overview</h2>
       <p>الصورة الكاملة للبروجكت — ليه كل tool موجودة وبتعمل إيه من السيشن</p>
@@ -515,7 +534,7 @@
     </div>
 
     <div class="section">
-      <div class="section-label">❓ أسئلة متوقعة</div>
+      <div class="section"><div class="section-label">🗺️ رسم توضيحي</div><figure><div class="svg-wrap"><svg width="1015" height="110" viewBox="0 0 1015 110" role="img" aria-label="Graph 1: End-to-End Architecture"><title>Graph 1: End-to-End Architecture</title><desc>CSV (9 cols) -> Producer (6-field JSON) -> Kafka raw -> NiFi (5 processors, drops 9.3% invalid) -> Kafka clean -> Spark (1m window) -> SQLite (16,064 rows) -> analysis.py</desc><defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#475569"/></marker></defs><rect x="12" y="20" width="122" height="64" rx="8" fill="#3b82f6" stroke="#1e293b" stroke-width="1.2"/><text x="73" y="46" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">2020-Jan.csv</text><text x="73" y="65" text-anchor="middle" fill="#f1f5f9" font-size="10">20,000 rows</text><line x1="134" y1="52" x2="152" y2="52" stroke="#475569" stroke-width="1.8" marker-end="url(#arr)"/><rect x="154" y="20" width="122" height="64" rx="8" fill="#3b82f6" stroke="#1e293b" stroke-width="1.2"/><text x="215" y="46" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">Producer</text><text x="215" y="65" text-anchor="middle" fill="#f1f5f9" font-size="10">20 msg/s</text><line x1="276" y1="52" x2="294" y2="52" stroke="#475569" stroke-width="1.8" marker-end="url(#arr)"/><rect x="296" y="20" width="122" height="64" rx="8" fill="#f59e0b" stroke="#1e293b" stroke-width="1.2"/><text x="357" y="46" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">Kafka raw</text><text x="357" y="65" text-anchor="middle" fill="#f1f5f9" font-size="10">raw_ecommerce</text><line x1="418" y1="52" x2="436" y2="52" stroke="#475569" stroke-width="1.8" marker-end="url(#arr)"/><rect x="438" y="20" width="122" height="64" rx="8" fill="#10b981" stroke="#1e293b" stroke-width="1.2"/><text x="499" y="46" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">NiFi ETL</text><text x="499" y="65" text-anchor="middle" fill="#f1f5f9" font-size="10">5 processors</text><line x1="560" y1="52" x2="578" y2="52" stroke="#475569" stroke-width="1.8" marker-end="url(#arr)"/><rect x="580" y="20" width="122" height="64" rx="8" fill="#f59e0b" stroke="#1e293b" stroke-width="1.2"/><text x="641" y="46" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">Kafka clean</text><text x="641" y="65" text-anchor="middle" fill="#f1f5f9" font-size="10">cleaned_ecom</text><line x1="702" y1="52" x2="720" y2="52" stroke="#475569" stroke-width="1.8" marker-end="url(#arr)"/><rect x="722" y="20" width="122" height="64" rx="8" fill="#8b5cf6" stroke="#1e293b" stroke-width="1.2"/><text x="783" y="46" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">Spark</text><text x="783" y="65" text-anchor="middle" fill="#f1f5f9" font-size="10">1m / 15s</text><line x1="844" y1="52" x2="862" y2="52" stroke="#475569" stroke-width="1.8" marker-end="url(#arr)"/><rect x="864" y="20" width="122" height="64" rx="8" fill="#ef4444" stroke="#1e293b" stroke-width="1.2"/><text x="925" y="46" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">SQLite</text><text x="925" y="65" text-anchor="middle" fill="#f1f5f9" font-size="10">16,064 rows</text></svg></div><figcaption>Graph 1: End-to-End Architecture — CSV (9 cols) -> Producer (6-field JSON) -> Kafka raw -> NiFi (5 processors, drops 9.3% invalid) -> Kafka clean -> Spark (1m window) -> SQLite (16,064 rows) -> analysis.py</figcaption></figure></div><div class="section"><div class="section-label">🗺️ رسم توضيحي</div><figure><div class="svg-wrap"><svg width="725" height="110" viewBox="0 0 725 110" role="img" aria-label="Graph 2: Producer Flow"><title>Graph 2: Producer Flow</title><desc>DictReader -> parse price -> product naming -> event_map (cart->add_to_cart) -> JSON -> send -> sleep(0.05) -> flush()</desc><defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#475569"/></marker></defs><rect x="12" y="20" width="122" height="64" rx="8" fill="#3b82f6" stroke="#1e293b" stroke-width="1.2"/><text x="73" y="46" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">CSV Row</text><text x="73" y="65" text-anchor="middle" fill="#f1f5f9" font-size="10">9 columns</text><line x1="134" y1="52" x2="152" y2="52" stroke="#475569" stroke-width="1.8" marker-end="url(#arr)"/><rect x="154" y="20" width="122" height="64" rx="8" fill="#3b82f6" stroke="#1e293b" stroke-width="1.2"/><text x="215" y="46" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">Price Parse</text><text x="215" y="65" text-anchor="middle" fill="#f1f5f9" font-size="10">bad -> None</text><line x1="276" y1="52" x2="294" y2="52" stroke="#475569" stroke-width="1.8" marker-end="url(#arr)"/><rect x="296" y="20" width="122" height="64" rx="8" fill="#10b981" stroke="#1e293b" stroke-width="1.2"/><text x="357" y="46" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">event_map</text><text x="357" y="65" text-anchor="middle" fill="#f1f5f9" font-size="10">cart->add_to_cart</text><line x1="418" y1="52" x2="436" y2="52" stroke="#475569" stroke-width="1.8" marker-end="url(#arr)"/><rect x="438" y="20" width="122" height="64" rx="8" fill="#f59e0b" stroke="#1e293b" stroke-width="1.2"/><text x="499" y="46" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">JSON Bytes</text><text x="499" y="65" text-anchor="middle" fill="#f1f5f9" font-size="10">UTF-8</text><line x1="560" y1="52" x2="578" y2="52" stroke="#475569" stroke-width="1.8" marker-end="url(#arr)"/><rect x="580" y="20" width="122" height="64" rx="8" fill="#f59e0b" stroke="#1e293b" stroke-width="1.2"/><text x="641" y="46" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">Kafka Send</text><text x="641" y="65" text-anchor="middle" fill="#f1f5f9" font-size="10">no key, 20/s</text></svg></div><figcaption>Graph 2: Producer Flow — DictReader -> parse price -> product naming -> event_map (cart->add_to_cart) -> JSON -> send -> sleep(0.05) -> flush()</figcaption></figure></div><div class="section"><div class="section-label">🗺️ رسم توضيحي</div><figure><div class="svg-wrap"><svg width="720" height="110" viewBox="0 0 720 110" role="img" aria-label="Graph 3: NiFi Read & Filter"><title>Graph 3: NiFi Read & Filter</title><desc>ConsumeKafka (earliest) -> QueryRecord (WHERE price > 0, drops 1,861 invalid rows)</desc><defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#475569"/></marker></defs><rect x="12" y="20" width="122" height="64" rx="8" fill="#f59e0b" stroke="#1e293b" stroke-width="1.2"/><text x="73" y="46" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">Kafka raw</text><text x="73" y="65" text-anchor="middle" fill="#f1f5f9" font-size="10">raw_ecommerce</text><line x1="134" y1="52" x2="152" y2="52" stroke="#475569" stroke-width="1.8" marker-end="url(#arr)"/><rect x="154" y="20" width="122" height="64" rx="8" fill="#10b981" stroke="#1e293b" stroke-width="1.2"/><text x="215" y="46" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">ConsumeKafka</text><text x="215" y="65" text-anchor="middle" fill="#f1f5f9" font-size="10">nifi-etl-group</text><line x1="276" y1="52" x2="294" y2="52" stroke="#475569" stroke-width="1.8" marker-end="url(#arr)"/><rect x="296" y="20" width="122" height="64" rx="8" fill="#10b981" stroke="#1e293b" stroke-width="1.2"/><text x="357" y="46" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">QueryRecord</text><text x="357" y="65" text-anchor="middle" fill="#f1f5f9" font-size="10">price > 0</text><line x1="418" y1="52" x2="436" y2="52" stroke="#475569" stroke-width="1.8" marker-end="url(#arr)"/><rect x="438" y="20" width="122" height="64" rx="8" fill="#3b82f6" stroke="#1e293b" stroke-width="1.2"/><text x="499" y="46" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">valid_price</text><text x="499" y="65" text-anchor="middle" fill="#f1f5f9" font-size="10">90.7% pass</text></svg></div><figcaption>Graph 3: NiFi Read & Filter — ConsumeKafka (earliest) -> QueryRecord (WHERE price > 0, drops 1,861 invalid rows)</figcaption></figure></div><div class="section"><div class="section-label">🗺️ رسم توضيحي</div><figure><div class="svg-wrap"><svg width="720" height="110" viewBox="0 0 720 110" role="img" aria-label="Graph 4: NiFi Prepare & Publish"><title>Graph 4: NiFi Prepare & Publish</title><desc>UpdateAttribute (Attributes only) -> JoltTransformJSON (Content JSON) -> PublishKafka (Content only)</desc><defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#475569"/></marker></defs><rect x="12" y="20" width="122" height="64" rx="8" fill="#8b5cf6" stroke="#1e293b" stroke-width="1.2"/><text x="73" y="46" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">UpdateAttribute</text><text x="73" y="65" text-anchor="middle" fill="#f1f5f9" font-size="10">3 Attributes</text><line x1="134" y1="52" x2="152" y2="52" stroke="#475569" stroke-width="1.8" marker-end="url(#arr)"/><rect x="154" y="20" width="122" height="64" rx="8" fill="#8b5cf6" stroke="#1e293b" stroke-width="1.2"/><text x="215" y="46" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">JoltTransform</text><text x="215" y="65" text-anchor="middle" fill="#f1f5f9" font-size="10">Modify-Overwrite</text><line x1="276" y1="52" x2="294" y2="52" stroke="#475569" stroke-width="1.8" marker-end="url(#arr)"/><rect x="296" y="20" width="122" height="64" rx="8" fill="#f59e0b" stroke="#1e293b" stroke-width="1.2"/><text x="357" y="46" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">PublishKafka</text><text x="357" y="65" text-anchor="middle" fill="#f1f5f9" font-size="10">Content Only</text><line x1="418" y1="52" x2="436" y2="52" stroke="#475569" stroke-width="1.8" marker-end="url(#arr)"/><rect x="438" y="20" width="122" height="64" rx="8" fill="#f59e0b" stroke="#1e293b" stroke-width="1.2"/><text x="499" y="46" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">Kafka clean</text><text x="499" y="65" text-anchor="middle" fill="#f1f5f9" font-size="10">Replicated</text></svg></div><figcaption>Graph 4: NiFi Prepare & Publish — UpdateAttribute (Attributes only) -> JoltTransformJSON (Content JSON) -> PublishKafka (Content only)</figcaption></figure></div><div class="section"><div class="section-label">🗺️ رسم توضيحي</div><figure><div class="svg-wrap"><svg width="720" height="110" viewBox="0 0 720 110" role="img" aria-label="Graph 5: Spark Setup & ReadStream"><title>Graph 5: Spark Setup & ReadStream</title><desc>SparkSession (shuffle=2) -> readStream (latest, maxOffsets=5000) -> from_json -> coalesce -> event_time</desc><defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#475569"/></marker></defs><rect x="12" y="20" width="122" height="64" rx="8" fill="#8b5cf6" stroke="#1e293b" stroke-width="1.2"/><text x="73" y="46" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">SparkSession</text><text x="73" y="65" text-anchor="middle" fill="#f1f5f9" font-size="10">shuffle=2, 512m</text><line x1="134" y1="52" x2="152" y2="52" stroke="#475569" stroke-width="1.8" marker-end="url(#arr)"/><rect x="154" y="20" width="122" height="64" rx="8" fill="#f59e0b" stroke="#1e293b" stroke-width="1.2"/><text x="215" y="46" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">readStream</text><text x="215" y="65" text-anchor="middle" fill="#f1f5f9" font-size="10">latest, 5000</text><line x1="276" y1="52" x2="294" y2="52" stroke="#475569" stroke-width="1.8" marker-end="url(#arr)"/><rect x="296" y="20" width="122" height="64" rx="8" fill="#3b82f6" stroke="#1e293b" stroke-width="1.2"/><text x="357" y="46" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">from_json</text><text x="357" y="65" text-anchor="middle" fill="#f1f5f9" font-size="10">11-field Schema</text><line x1="418" y1="52" x2="436" y2="52" stroke="#475569" stroke-width="1.8" marker-end="url(#arr)"/><rect x="438" y="20" width="122" height="64" rx="8" fill="#10b981" stroke="#1e293b" stroke-width="1.2"/><text x="499" y="46" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">Narrow Ops</text><text x="499" y="65" text-anchor="middle" fill="#f1f5f9" font-size="10">coalesce + cast</text></svg></div><figcaption>Graph 5: Spark Setup & ReadStream — SparkSession (shuffle=2) -> readStream (latest, maxOffsets=5000) -> from_json -> coalesce -> event_time</figcaption></figure></div><div class="section"><div class="section-label">🗺️ رسم توضيحي</div><figure><div class="svg-wrap"><svg width="720" height="110" viewBox="0 0 720 110" role="img" aria-label="Graph 6: Spark Aggregation & Write"><title>Graph 6: Spark Aggregation & Write</title><desc>Stage 1 (Narrow) -> Shuffle (groupBy window, product) -> Stage 2 (Agg + derived) -> foreachBatch INSERT OR REPLACE</desc><defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#475569"/></marker></defs><rect x="12" y="20" width="122" height="64" rx="8" fill="#10b981" stroke="#1e293b" stroke-width="1.2"/><text x="73" y="46" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">Watermark</text><text x="73" y="65" text-anchor="middle" fill="#f1f5f9" font-size="10">1 minute</text><line x1="134" y1="52" x2="152" y2="52" stroke="#475569" stroke-width="1.8" marker-end="url(#arr)"/><rect x="154" y="20" width="122" height="64" rx="8" fill="#ef4444" stroke="#1e293b" stroke-width="1.2"/><text x="215" y="46" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">groupBy Shuffle</text><text x="215" y="65" text-anchor="middle" fill="#f1f5f9" font-size="10">2 partitions</text><line x1="276" y1="52" x2="294" y2="52" stroke="#475569" stroke-width="1.8" marker-end="url(#arr)"/><rect x="296" y="20" width="122" height="64" rx="8" fill="#8b5cf6" stroke="#1e293b" stroke-width="1.2"/><text x="357" y="46" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">Aggregations</text><text x="357" y="65" text-anchor="middle" fill="#f1f5f9" font-size="10">views/carts/rev</text><line x1="418" y1="52" x2="436" y2="52" stroke="#475569" stroke-width="1.8" marker-end="url(#arr)"/><rect x="438" y="20" width="122" height="64" rx="8" fill="#ef4444" stroke="#1e293b" stroke-width="1.2"/><text x="499" y="46" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">foreachBatch</text><text x="499" y="65" text-anchor="middle" fill="#f1f5f9" font-size="10">INSERT OR REPLACE</text></svg></div><figcaption>Graph 6: Spark Aggregation & Write — Stage 1 (Narrow) -> Shuffle (groupBy window, product) -> Stage 2 (Agg + derived) -> foreachBatch INSERT OR REPLACE</figcaption></figure></div><div class="section"><div class="section-label">🗺️ رسم توضيحي</div><figure><div class="svg-wrap"><svg width="720" height="110" viewBox="0 0 720 110" role="img" aria-label="Graph 7: SQLite & Analysis"><title>Graph 7: SQLite & Analysis</title><desc>product_metrics (12 cols, PK: window_start+product) -> Q1 Top Sellers, Q2 Abandoned, Q3 LAG() Trend</desc><defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#475569"/></marker></defs><rect x="12" y="20" width="122" height="64" rx="8" fill="#ef4444" stroke="#1e293b" stroke-width="1.2"/><text x="73" y="46" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">product_metrics</text><text x="73" y="65" text-anchor="middle" fill="#f1f5f9" font-size="10">16,064 rows</text><line x1="134" y1="52" x2="152" y2="52" stroke="#475569" stroke-width="1.8" marker-end="url(#arr)"/><rect x="154" y="20" width="122" height="64" rx="8" fill="#ec4899" stroke="#1e293b" stroke-width="1.2"/><text x="215" y="46" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">Q1 Top Sellers</text><text x="215" y="65" text-anchor="middle" fill="#f1f5f9" font-size="10">SUM + ORDER</text><line x1="276" y1="52" x2="294" y2="52" stroke="#475569" stroke-width="1.8" marker-end="url(#arr)"/><rect x="296" y="20" width="122" height="64" rx="8" fill="#ec4899" stroke="#1e293b" stroke-width="1.2"/><text x="357" y="46" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">Q2 Abandoned</text><text x="357" y="65" text-anchor="middle" fill="#f1f5f9" font-size="10">HAVING > 0</text><line x1="418" y1="52" x2="436" y2="52" stroke="#475569" stroke-width="1.8" marker-end="url(#arr)"/><rect x="438" y="20" width="122" height="64" rx="8" fill="#ec4899" stroke="#1e293b" stroke-width="1.2"/><text x="499" y="46" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">Q3 LAG() Trend</text><text x="499" y="65" text-anchor="middle" fill="#f1f5f9" font-size="10">Hourly CTE</text></svg></div><figcaption>Graph 7: SQLite & Analysis — product_metrics (12 cols, PK: window_start+product) -> Q1 Top Sellers, Q2 Abandoned, Q3 LAG() Trend</figcaption></figure></div><div class="section-label">❓ أسئلة متوقعة</div>
       <div class="qa-list">
         <div class="qa-item">
           <div class="qa-q">وضح الـ pipeline كاملة خطوة خطوة.</div>
@@ -551,7 +570,7 @@
 <!-- ==================== MEMBER 2 ==================== -->
 <div class="member-card">
   <div class="member-header">
-    <div class="member-num" style="background:#10b981">2</div>
+    <div id="m2" class="member-num" style="background:#10b981">2</div>
     <div class="member-title">
       <h2>Producer — <code style="font-size:14px">producer-with-data.py</code></h2>
       <p>إزاي البيانات بتدخل Kafka من الـ CSV</p>
@@ -718,7 +737,7 @@
 <!-- ==================== MEMBER 3 ==================== -->
 <div class="member-card">
   <div class="member-header">
-    <div class="member-num" style="background:#f59e0b">3</div>
+    <div id="m3" class="member-num" style="background:#f59e0b">3</div>
     <div class="member-title">
       <h2>NiFi — ConsumeKafka + QueryRecord</h2>
       <p>قراءة البيانات من Kafka وفلترة الـ prices الغلط بـ SQL Query</p>
@@ -746,23 +765,23 @@
       <div class="nifi-images" style="margin-top:12px">
         <div class="nifi-img-wrap">
           <div class="nifi-img-label">صورة 12 — ConsumeKafka · Properties (raw topic + earliest)</div>
-          <img src="/mnt/user-data/uploads/b5985af5-image.jpg" alt="ConsumeKafka Properties">
+          <img src="full%20nifi%20picture.png" alt="ConsumeKafka Properties">
         </div>
         <div class="nifi-img-wrap">
           <div class="nifi-img-label">صورة 11 — ConsumeKafka · Relationships (success)</div>
-          <img src="/mnt/user-data/uploads/8ff894b1-image.jpg" alt="ConsumeKafka Relationships">
+          <img src="controller%20services.png" alt="ConsumeKafka Relationships">
         </div>
         <div class="nifi-img-wrap nifi-img-full">
           <div class="nifi-img-label">Controller Services — JsonTreeReader + JsonRecordSetWriter + Kafka3ConnectionService (Enabled)</div>
-          <img src="/mnt/user-data/uploads/bff1ff02-image.png" alt="Controller Services">
+          <img src="processor%201%20consume%20kafka.png" alt="Controller Services">
         </div>
         <div class="nifi-img-wrap nifi-img-full">
           <div class="nifi-img-label">NiFi Flow الجديد — 5 Processors: ConsumeKafka → QueryRecord → UpdateAttribute → JoltTransformJSON → PublishKafka</div>
-          <img src="/mnt/user-data/uploads/2cf72752-image.png" alt="NiFi Flow 5 Processors">
+          <img src="processor%201%20consume%20kafka%20relationship.png" alt="NiFi Flow 5 Processors">
         </div>
         <div class="nifi-img-wrap nifi-img-full">
           <div class="nifi-img-label">QueryRecord · Properties — Record Reader: JsonTreeReader | Record Writer: JsonRecordSetWriter | valid_price: SELECT * FROM FLOWFILE WHERE price...</div>
-          <img src="/mnt/user-data/uploads/50b4e67d-image.png" alt="QueryRecord Properties">
+          <img src="processor%202%20query%20record.png" alt="QueryRecord Properties">
         </div>
       </div>
     </div>
@@ -878,8 +897,8 @@
           <div class="qa-a">Controller Services هي خدمات مشتركة بيستخدمها أكتر من Processor. JsonTreeReader بيعرف NiFi يقرأ الـ FlowFile كـ JSON tree. JsonRecordSetWriter بيعرفه يكتب النتيجة كـ JSON records. Kafka3ConnectionService بيمسك الـ connection settings للـ Kafka. من غيرهم، QueryRecord ما يعرفش يشتغل.</div>
         </div>
         <div class="qa-item">
-          <div class="qa-q">ليه QueryRecord أحسن من EvaluateJsonPath + RouteOnAttribute؟</div>
-          <div class="qa-a">EvaluateJsonPath + RouteOnAttribute كانوا processor-ين منفصلين — استخراج القيمة كـ Attribute وبعدين فلترة. QueryRecord بيعمل الاتنين في خطوة واحدة بـ SQL: <code>SELECT * FROM FLOWFILE WHERE price &gt; 0</code> — أبسط وأسرع وأوضح.</div>
+          <div class="qa-q">ليه QueryRecord أحسن من QueryRecord + QueryRecord؟</div>
+          <div class="qa-a">QueryRecord + QueryRecord كانوا processor-ين منفصلين — استخراج القيمة كـ Attribute وبعدين فلترة. QueryRecord بيعمل الاتنين في خطوة واحدة بـ SQL: <code>SELECT * FROM FLOWFILE WHERE price &gt; 0</code> — أبسط وأسرع وأوضح.</div>
         </div>
         <div class="qa-item">
           <div class="qa-q">ليه بنفلتر الـ price في NiFi ومش في Spark؟</div>
@@ -891,7 +910,7 @@
     <div class="section">
       <div class="section-label">🗣️ ممكن تقول في المناقشة</div>
       <div class="speech-block">
-        <p>أنا مسؤول عن أول processor-ين في الـ flow الجديد. الأول ConsumeKafka — بيقرأ من raw_ecommerce_events وكل message بتتحول لـ FlowFile. استخدمنا earliest علشان NiFi يقرأ كل البيانات من الأول. التاني QueryRecord — ده بيحل محل processor-ين قدام كانوا: EvaluateJsonPath وRouteOnAttribute. دلوقتي بـ SQL query واحدة: SELECT * FROM FLOWFILE WHERE price > 0 — الـ records اللي الـ price بتاعها صفر أو فاضي بتتحذف تلقائياً. QueryRecord محتاج Controller Services علشان يشتغل — JsonTreeReader علشان يقدر يقرأ الـ JSON، وJsonRecordSetWriter علشان يكتب النتيجة.</p>
+        <p>أنا مسؤول عن أول processor-ين في الـ flow الجديد. الأول ConsumeKafka — بيقرأ من raw_ecommerce_events وكل message بتتحول لـ FlowFile. استخدمنا earliest علشان NiFi يقرأ كل البيانات من الأول. التاني QueryRecord — ده بيحل محل processor-ين قدام كانوا: QueryRecord وQueryRecord. دلوقتي بـ SQL query واحدة: SELECT * FROM FLOWFILE WHERE price > 0 — الـ records اللي الـ price بتاعها صفر أو فاضي بتتحذف تلقائياً. QueryRecord محتاج Controller Services علشان يشتغل — JsonTreeReader علشان يقدر يقرأ الـ JSON، وJsonRecordSetWriter علشان يكتب النتيجة.</p>
       </div>
     </div>
 
@@ -903,7 +922,7 @@
 <!-- ==================== MEMBER 4 ==================== -->
 <div class="member-card">
   <div class="member-header">
-    <div class="member-num" style="background:#8b5cf6">4</div>
+    <div id="m4" class="member-num" style="background:#8b5cf6">4</div>
     <div class="member-title">
       <h2>NiFi — UpdateAttribute + JoltTransformJSON + PublishKafka</h2>
       <p>إضافة metadata وكتابة البيانات على الـ clean topic</p>
@@ -931,31 +950,31 @@
       <div class="nifi-images" style="margin-top:12px">
         <div class="nifi-img-wrap nifi-img-full">
           <div class="nifi-img-label">صورة 13 — NiFi Flow الكامل — الـ 5 Processors (القديم قبل الـ update)</div>
-          <img src="/mnt/user-data/uploads/1cd43fd2-image.jpg" alt="NiFi Full Flow">
+          <img src="processor%202%20query%20record%20relationship.png" alt="NiFi Full Flow">
         </div>
         <div class="nifi-img-wrap">
           <div class="nifi-img-label">صورة 6 — UpdateAttribute · Properties (pipeline_stage / processed_at / source_system)</div>
-          <img src="/mnt/user-data/uploads/75d4696c-image.jpg" alt="UpdateAttribute Properties">
+          <img src="processor%203%20update%20attribute.png" alt="UpdateAttribute Properties">
         </div>
         <div class="nifi-img-wrap">
           <div class="nifi-img-label">صورة 5 — UpdateAttribute · Relationships (success)</div>
-          <img src="/mnt/user-data/uploads/f6e747e0-image.jpg" alt="UpdateAttribute Relationships">
+          <img src="processor%203%20update%20attribute%20relationship.png" alt="UpdateAttribute Relationships">
         </div>
         <div class="nifi-img-wrap">
           <div class="nifi-img-label">صورة 4 — JoltTransformJSON · Properties (Modify-Overwrite)</div>
-          <img src="/mnt/user-data/uploads/236d37e9-image.jpg" alt="JoltTransformJSON Properties">
+          <img src="processor%204%20jolt%20transform.png" alt="JoltTransformJSON Properties">
         </div>
         <div class="nifi-img-wrap">
           <div class="nifi-img-label">صورة 3 — JoltTransformJSON · Relationships</div>
-          <img src="/mnt/user-data/uploads/ea55ff0b-image.jpg" alt="JoltTransformJSON Relationships">
+          <img src="processor%204%20jolt%20transform%20relationship.png" alt="JoltTransformJSON Relationships">
         </div>
         <div class="nifi-img-wrap">
           <div class="nifi-img-label">صورة 2 — PublishKafka · Properties (cleaned topic + Replicated)</div>
-          <img src="/mnt/user-data/uploads/851d91fb-image.jpg" alt="PublishKafka Properties">
+          <img src="processor%205%20publish%20kafka.png" alt="PublishKafka Properties">
         </div>
         <div class="nifi-img-wrap">
           <div class="nifi-img-label">صورة 1 — PublishKafka · Relationships (failure/success)</div>
-          <img src="/mnt/user-data/uploads/e8328d34-image.jpg" alt="PublishKafka Relationships">
+          <img src="processor%205%20publish%20kafka%20relationship.png" alt="PublishKafka Relationships">
         </div>
       </div>
     </div>
@@ -993,7 +1012,7 @@
 <!-- ==================== MEMBER 5 ==================== -->
 <div class="member-card">
   <div class="member-header">
-    <div class="member-num" style="background:#ef4444">5</div>
+    <div id="m5" class="member-num" style="background:#ef4444">5</div>
     <div class="member-title">
       <h2>Spark — Setup + Schema + Reading from Kafka</h2>
       <p><code style="font-size:13px">spark_streamingtodata.py</code> — سطر 1 لسطر 81</p>
@@ -1256,7 +1275,7 @@
 <!-- ==================== MEMBER 6 ==================== -->
 <div class="member-card">
   <div class="member-header">
-    <div class="member-num" style="background:#06b6d4">6</div>
+    <div id="m6" class="member-num" style="background:#06b6d4">6</div>
     <div class="member-title">
       <h2>Spark — Aggregation + Watermark + Write to SQLite</h2>
       <p><code style="font-size:13px">spark_streamingtodata.py</code> — سطر 83 لسطر 150</p>
@@ -1483,7 +1502,7 @@
 <!-- ==================== MEMBER 7 ==================== -->
 <div class="member-card">
   <div class="member-header">
-    <div class="member-num" style="background:#ec4899">7</div>
+    <div id="m7" class="member-num" style="background:#ec4899">7</div>
     <div class="member-title">
       <h2>SQLite Table + Analysis Queries</h2>
       <p><code style="font-size:13px">analysis.py</code> كل الملف + <code style="font-size:13px">spark_streamingtodata.py</code> سطر 14 لـ 30</p>
@@ -1793,5 +1812,15 @@
   E-Commerce Real-Time Analytics Pipeline — Discussion Guide
 </div>
 
+
+<div id="quirks" class="quirks-box">
+  <h3>Known Quirks &amp; Limits</h3>
+  <ul>
+    <li><code>2020-Jan.csv</code> holds 20,000 rows from <strong>2020-02-01 00:00:01 to 08:01:31 UTC</strong> (1,861 rows = 9.3% have empty/invalid price).</li>
+    <li><code>source_system</code> in <code>ecommerce_analytics.db</code> has a leading space (<code>' nifi-etl'</code>) from NiFi UpdateAttribute.</li>
+    <li><code>abandoned_carts</code> and <code>conversion_rate_pct</code> are per-product, per-minute approximations.</li>
+    <li>Spark uses <code>startingOffsets = latest</code>, so Spark must be started before the producer.</li>
+  </ul>
+</div>
 </body>
 </html>
