@@ -36,3 +36,69 @@ Real-time clickstream analytics pipeline over e-commerce events (`2020-Jan.csv`)
 ## Known Quirks & Guide
 - See [docs/known-quirks.md](docs/known-quirks.md) for dataset, NiFi, and Spark caveats.
 - Open `E-Commerce Pipeline.html` in any browser for the full interactive Arabic/English viva guide.
+
+---
+
+## Architecture & Per-Member Flow Graphs
+
+### Member 1 — Overall Architecture
+```mermaid
+flowchart LR
+    CSV["2020-Jan.csv (20,000 rows, 9 cols)"] --> PROD["producer-with-data.py (20 msg/s)"]
+    PROD --> RAW["Kafka: raw_ecommerce_events"]
+    RAW --> NIFI["Apache NiFi (5 processors, drops 9.3% invalid)"]
+    NIFI --> CLEAN["Kafka: cleaned_ecommerce_events"]
+    CLEAN --> SPARK["spark_streamingtodata.py (1m window, 15s trigger)"]
+    SPARK --> DB["SQLite: ecommerce_analytics.db (16,064 rows)"]
+    DB --> AN["analysis.py (3 business queries)"]
+```
+
+### Member 2 — Producer (`producer-with-data.py`)
+```mermaid
+flowchart LR
+    R["CSV Row (DictReader)"] --> P["Parse price (bad/empty -> None)"]
+    P --> N["Product name (brand (id) or Product_id)"]
+    N --> M["event_map (cart -> add_to_cart)"]
+    M --> J["JSON -> UTF-8 bytes (value_serializer)"]
+    J --> S["producer.send (no key, sleep 0.05s) -> flush()"]
+```
+
+### Member 3 — NiFi: Read & Filter
+```mermaid
+flowchart LR
+    RAW["Kafka: raw_ecommerce_events"] --> CK["ConsumeKafka (earliest, nifi-etl-group)"]
+    CK --> QR["QueryRecord (WHERE price > 0, drops 1,861 rows)"]
+    QR --> VP["valid_price (90.7% pass)"]
+```
+
+### Member 4 — NiFi: Prepare & Publish
+```mermaid
+flowchart LR
+    UA["UpdateAttribute (3 Attributes in memory)"] --> JT["JoltTransformJSON (Modify-Overwrite into JSON Content)"]
+    JT --> PK["PublishKafka (Content only, Replicated)"]
+    PK --> CLEAN["Kafka: cleaned_ecommerce_events"]
+```
+
+### Member 5 — Spark: Setup & ReadStream
+```mermaid
+flowchart LR
+    SS["SparkSession (shuffle=2, 512m)"] --> RS["readStream (latest, maxOffsets=5000)"]
+    RS --> FJ["from_json (11-field StructType)"]
+    FJ --> NR["Narrow Ops: coalesce(product) + cast(event_time)"]
+```
+
+### Member 6 — Spark: Aggregation & Write
+```mermaid
+flowchart LR
+    WM["withWatermark (1 minute)"] --> GB["groupBy(window 1m, product) [Shuffle]"]
+    GB --> AG["agg (views, cart_adds, purchases, total_revenue)"]
+    AG --> FB["foreachBatch -> INSERT OR REPLACE into product_metrics"]
+```
+
+### Member 7 — SQLite & Analysis (`analysis.py`)
+```mermaid
+flowchart LR
+    PM["product_metrics (12 cols, PK: window_start+product)"] --> Q1["Q1: Top-Selling Products (SUM + ORDER BY)"]
+    PM --> Q2["Q2: Most Abandoned Carts (HAVING abandoned > 0)"]
+    PM --> Q3["Q3: Popularity Trend (Hourly CTE + LAG() OVER)"]
+```
