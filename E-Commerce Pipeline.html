@@ -1,0 +1,1797 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>دليل المناقشة — E-Commerce Real-Time Analytics Pipeline</title>
+<style>
+  :root {
+    --bg: #f8f9fa;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --text: #1a202c;
+    --text-muted: #64748b;
+    --accent-1: #3b82f6;
+    --accent-2: #10b981;
+    --accent-3: #f59e0b;
+    --accent-4: #8b5cf6;
+    --accent-5: #ef4444;
+    --accent-6: #06b6d4;
+    --accent-7: #ec4899;
+    --highlight-bg: #fefce8;
+    --highlight-border: #fde68a;
+    --code-bg: #f1f5f9;
+    --q-bg: #eff6ff;
+    --q-border: #bfdbfe;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.7;
+    padding: 32px 16px 64px;
+  }
+  .page-header {
+    text-align: center;
+    margin-bottom: 48px;
+    padding: 40px 24px;
+    background: var(--card);
+    border-radius: 16px;
+    border: 1px solid var(--border);
+  }
+  .page-header h1 {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+  .page-header p {
+    color: var(--text-muted);
+    font-size: 15px;
+  }
+  .pipeline-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    direction: ltr;
+  }
+  .pill {
+    padding: 4px 12px;
+    border-radius: 20px;
+    color: white;
+  }
+  .arrow { color: var(--text-muted); font-size: 16px; }
+  .summary-table {
+    width: 100%;
+    max-width: 860px;
+    margin: 0 auto 48px;
+    background: var(--card);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .summary-table h2 {
+    padding: 16px 24px;
+    font-size: 15px;
+    font-weight: 700;
+    background: #f8fafc;
+    border-bottom: 1px solid var(--border);
+  }
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    background: #f8fafc;
+    padding: 10px 16px;
+    text-align: right;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 11px 16px;
+    border-bottom: 1px solid #f0f4f8;
+    font-size: 14px;
+    vertical-align: top;
+  }
+  tr:last-child td { border-bottom: none; }
+  .dot {
+    display: inline-block;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+  .member-card {
+    max-width: 860px;
+    margin: 0 auto 36px;
+    background: var(--card);
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .member-header {
+    padding: 20px 28px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .member-num {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: white;
+    font-size: 18px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .member-title h2 { font-size: 17px; font-weight: 700; }
+  .member-title p { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+  .member-body { padding: 24px 28px; }
+  .section { margin-bottom: 24px; }
+  .section:last-child { margin-bottom: 0; }
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+  }
+  .study-block {
+    background: var(--code-bg);
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-size: 14px;
+  }
+  .study-row {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    padding: 5px 0;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .study-row:last-child { border-bottom: none; }
+  .study-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    min-width: 100px;
+    flex-shrink: 0;
+  }
+  .study-value { color: var(--text); }
+  .flow { direction: ltr; text-align: left; display: block; font-size: 13px; background: #e8edf5; border-radius: 6px; padding: 4px 8px; margin-top: 4px; }
+  code {
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 12.5px;
+    background: #e2e8f0;
+    padding: 1px 6px;
+    border-radius: 4px;
+    direction: ltr;
+    display: inline-block;
+  }
+  .qa-list { display: flex; flex-direction: column; gap: 12px; }
+  .qa-item {
+    background: var(--q-bg);
+    border: 1px solid var(--q-border);
+    border-radius: 10px;
+    padding: 14px 18px;
+  }
+  .qa-q {
+    font-weight: 700;
+    font-size: 14px;
+    color: #1e40af;
+    margin-bottom: 8px;
+    display: flex;
+    gap: 8px;
+  }
+  .qa-q::before { content: "س:"; flex-shrink: 0; }
+  .qa-a {
+    font-size: 14px;
+    color: #1e3a5f;
+    padding-right: 20px;
+    display: flex;
+    gap: 8px;
+  }
+  .qa-a::before { content: "ج:"; font-weight: 700; flex-shrink: 0; }
+  .speech-block {
+    background: var(--highlight-bg);
+    border: 1px solid var(--highlight-border);
+    border-radius: 10px;
+    padding: 16px 20px;
+    font-size: 14px;
+    line-height: 1.8;
+    color: #78350f;
+    position: relative;
+  }
+  .speech-block::before {
+    content: "💬";
+    font-size: 18px;
+    position: absolute;
+    top: 14px;
+    left: 18px;
+  }
+  .speech-block p { padding-left: 28px; }
+  .cols-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+  .cols-table th {
+    background: #f8fafc;
+    padding: 8px 12px;
+    text-align: right;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border);
+    border-top: 1px solid var(--border);
+  }
+  .cols-table td {
+    padding: 9px 12px;
+    border-bottom: 1px solid #f0f4f8;
+    vertical-align: top;
+  }
+  .cols-table tr:last-child td { border-bottom: none; }
+  .cols-table .col-name {
+    font-family: 'Consolas', monospace;
+    font-size: 12.5px;
+    color: #7c3aed;
+    white-space: nowrap;
+  }
+  .cols-table .col-type {
+    color: var(--text-muted);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .pk-badge {
+    display: inline-block;
+    background: #fef3c7;
+    color: #92400e;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 10px;
+    border: 1px solid #fde68a;
+  }
+  .divider {
+    max-width: 860px;
+    margin: 0 auto 36px;
+    border: none;
+    border-top: 2px dashed #e2e8f0;
+  }
+  /* ===== CODE BLOCKS ===== */
+  .code-block {
+    background: #0f172a;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 4px;
+    direction: ltr;
+    text-align: left;
+  }
+  .code-header {
+    background: #1e293b;
+    padding: 7px 14px;
+    font-size: 12px;
+    color: #94a3b8;
+    font-family: 'Consolas','Courier New',monospace;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #334155;
+  }
+  .code-header .file-name { color: #38bdf8; font-weight: 600; }
+  .code-header .line-range { color: #64748b; }
+  .code-block pre {
+    margin: 0;
+    padding: 14px 16px;
+    overflow-x: auto;
+    font-family: 'Consolas','Courier New',monospace;
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: #e2e8f0;
+  }
+  .code-block pre .kw { color: #c084fc; }
+  .code-block pre .fn { color: #38bdf8; }
+  .code-block pre .st { color: #86efac; }
+  .code-block pre .cm { color: #64748b; font-style: italic; }
+  .code-block pre .nm { color: #fbbf24; }
+  .code-block pre .nb { color: #fb923c; }
+  .code-block pre .ln { color: #334155; user-select: none; display: inline-block; min-width: 28px; margin-left: 8px; text-align: right; }
+  /* ===== NiFi IMAGES ===== */
+  .nifi-images {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 4px;
+  }
+  .nifi-img-wrap {
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: #0d1117;
+  }
+  .nifi-img-label {
+    background: #1e293b;
+    color: #94a3b8;
+    font-size: 11px;
+    font-family: 'Consolas',monospace;
+    padding: 5px 10px;
+    direction: rtl;
+    text-align: right;
+  }
+  .nifi-img-wrap img {
+    width: 100%;
+    display: block;
+    max-height: 320px;
+    object-fit: cover;
+    object-position: top;
+  }
+  .nifi-img-full { grid-column: 1 / -1; }
+  .nifi-img-full img { max-height: 220px; object-fit: contain; background: #1a1a2e; }
+</style>
+</head>
+<body>
+
+<!-- PAGE HEADER -->
+<div class="page-header">
+  <h1>📊 دليل المناقشة</h1>
+  <p>E-Commerce Real-Time Analytics Pipeline</p>
+  <p style="margin-top:4px; color:#94a3b8; font-size:13px;">7 Members — كل member مسؤول عن جزء محدد</p>
+  <div class="pipeline-bar">
+    <span class="pill" style="background:#3b82f6">CSV</span>
+    <span class="arrow">→</span>
+    <span class="pill" style="background:#3b82f6">Producer</span>
+    <span class="arrow">→</span>
+    <span class="pill" style="background:#f59e0b">Kafka raw</span>
+    <span class="arrow">→</span>
+    <span class="pill" style="background:#10b981">NiFi ETL</span>
+    <span class="arrow">→</span>
+    <span class="pill" style="background:#f59e0b">Kafka clean</span>
+    <span class="arrow">→</span>
+    <span class="pill" style="background:#8b5cf6">Spark</span>
+    <span class="arrow">→</span>
+    <span class="pill" style="background:#ef4444">SQLite</span>
+    <span class="arrow">→</span>
+    <span class="pill" style="background:#ec4899">Analysis</span>
+  </div>
+</div>
+
+<!-- SUMMARY TABLE -->
+<div class="summary-table">
+  <h2>ملخص التقسيم</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Member</th>
+        <th>المسؤولية</th>
+        <th>الملف / المصدر</th>
+        <th>السطور</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="dot" style="background:#3b82f6"></span> Member 1</td>
+        <td>Overall Architecture</td>
+        <td>Big Picture — مفيش كود</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td><span class="dot" style="background:#10b981"></span> Member 2</td>
+        <td>Producer</td>
+        <td><code>producer-with-data.py</code></td>
+        <td dir="ltr">1 → 50</td>
+      </tr>
+      <tr>
+        <td><span class="dot" style="background:#f59e0b"></span> Member 3</td>
+        <td>NiFi — القراءة والفلترة (QueryRecord)</td>
+        <td>صور 11، 12 + صور QueryRecord الجديدة</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td><span class="dot" style="background:#8b5cf6"></span> Member 4</td>
+        <td>NiFi — التحضير والنشر</td>
+        <td>صور 5، 6، 4، 3، 1، 2</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td><span class="dot" style="background:#ef4444"></span> Member 5</td>
+        <td>Spark — Setup + Reading</td>
+        <td><code>spark_streamingtodata.py</code></td>
+        <td dir="ltr">1 → 81</td>
+      </tr>
+      <tr>
+        <td><span class="dot" style="background:#06b6d4"></span> Member 6</td>
+        <td>Spark — Aggregation + Write</td>
+        <td><code>spark_streamingtodata.py</code></td>
+        <td dir="ltr">83 → 150</td>
+      </tr>
+      <tr>
+        <td><span class="dot" style="background:#ec4899"></span> Member 7</td>
+        <td>SQLite Table + Analysis Queries</td>
+        <td><code>analysis.py</code> + الملف <code>spark_streamingtodata.py</code> سطر 14 لـ 30</td>
+        <td>كل الملف</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ==================== MEMBER 1 ==================== -->
+<div class="member-card">
+  <div class="member-header">
+    <div class="member-num" style="background:#3b82f6">1</div>
+    <div class="member-title">
+      <h2>Overall Architecture + Pipeline Overview</h2>
+      <p>الصورة الكاملة للبروجكت — ليه كل tool موجودة وبتعمل إيه من السيشن</p>
+    </div>
+  </div>
+  <div class="member-body">
+
+    <div class="section">
+      <div class="section-label">📚 من منين تذاكر</div>
+      <div class="study-block">
+        <div class="study-row">
+          <span class="study-label">المصدر</span>
+          <span class="study-value">مفيش كود تحفظه — المصدر هو الـ PDFs بتاعة السيشن: Kafka PDF + NiFi PDF + Spark PDF</span>
+        </div>
+        <div class="study-row">
+          <span class="study-label">Topics المهمة</span>
+          <span class="study-value">
+            <span style="display:block; margin-bottom:4px">الـ <code>raw_ecommerce_events</code> — بيانات خام كما جت من الـ Producer</span>
+            <span style="display:block">الـ <code>cleaned_ecommerce_events</code> — بيانات نظيفة بعد معالجة NiFi</span>
+          </span>
+        </div>
+        <div class="study-row">
+          <span class="study-label">الـ Pipeline كاملة</span>
+          <span class="study-value"><span class="flow">CSV → Producer → Kafka (raw) → NiFi (5 processors) → Kafka (clean) → Spark → SQLite → analysis.py</span></span>
+        </div>
+        <div class="study-row">
+          <span class="study-label">المراحل الـ 4</span>
+          <span class="study-value"><span class="flow">Ingestion → ETL → Processing → Analytics</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOOLS OVERVIEW -->
+    <div class="section">
+      <div class="section-label">☕ Apache Kafka — إيه هو وليه موجود في البروجكت</div>
+      <div class="study-block">
+        <div class="study-row">
+          <span class="study-label">إيه هو؟</span>
+          <span class="study-value"><strong>Distributed Event Streaming Platform</strong> — بيستقبل بيانات من أي مصدر ويوديها لأي system تانية في real-time، وبيخزنها على disk مش memory</span>
+        </div>
+        <div class="study-row">
+          <span class="study-label">بيعمل إيه؟</span>
+          <span class="study-value">Producer بيكتب events على Topic، الـ Broker بيخزنهم، والـ Consumers بيقروا كل واحد مستقل. كل system مش عارفة حاجة عن التانية — ده اللي بيتسمى <strong>Decoupling</strong></span>
+        </div>
+        <div class="study-row">
+          <span class="study-label">ليه في البروجكت؟</span>
+          <span class="study-value">البروجكت بيعمل real-time streaming — محتاجين حاجة تستقبل events من الـ CSV وتوديها لـ NiFi وSpark في نفس الوقت. Kafka هو اللي بيعمل ده، وكمان لو NiFi وقع البيانات مش بتضيع لأنها محفوظة على disk</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">🔄 Apache NiFi — إيه هو وليه موجود في البروجكت</div>
+      <div class="study-block">
+        <div class="study-row">
+          <span class="study-label">إيه هو؟</span>
+          <span class="study-value"><strong>Data Flow Automation Tool</strong> — بيوتمت نقل وتحويل البيانات بـ visual interface من غير ما تكتب كود. الوحدة الأساسية فيه هي الـ <strong>FlowFile</strong> — كل data record بتتحول لـ FlowFile وتتنقل بين الـ Processors</span>
+        </div>
+        <div class="study-row">
+          <span class="study-label">بيعمل إيه؟</span>
+          <span class="study-value">بيقرأ data من مصدر (زي Kafka)، بيمررها على سلسلة Processors كل واحد بيعمل عملية — فلترة، تحويل، إضافة metadata — وبعدين بيبعتها للـ destination</span>
+        </div>
+        <div class="study-row">
+          <span class="study-label">ليه في البروجكت؟</span>
+          <span class="study-value">البيانات الجاية من الـ CSV فيها أخطاء (price فاضي أو صفر). NiFi هو المرحلة اللي بتنظف البيانات — بيقرأ من raw topic، بيفلتر الغلط، وبيكتب البيانات النظيفة على cleaned topic علشان Spark يلاقيها جاهزة</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">⚡ Apache Spark — إيه هو وليه موجود في البروجكت</div>
+      <div class="study-block">
+        <div class="study-row">
+          <span class="study-label">إيه هو؟</span>
+          <span class="study-value"><strong>Distributed Processing Engine</strong> — بيوزع الشغل على أجهزة (Executors) وبيشتغلوا مع بعض في نفس الوقت. الـ Driver بيتحكم فيهم كلهم، والـ DAG هو الخطة اللي Spark بيبنيها قبل ما ينفذ أي حاجة</span>
+        </div>
+        <div class="study-row">
+          <span class="study-label">بيعمل إيه؟</span>
+          <span class="study-value">بيقرأ data كـ stream مستمر، بيعمل Transformations عليها (Narrow بدون shuffle، Wide بـ shuffle)، وبيعمل aggregations — يعني groupBy وcount وsum على كميات بيانات ضخمة بسرعة</span>
+        </div>
+        <div class="study-row">
+          <span class="study-label">ليه في البروجكت؟</span>
+          <span class="study-value">بعد ما NiFi نظف البيانات، محتاجين نحللها — نعمل groupBy كل دقيقة لكل منتج ونحسب الـ views والـ purchases والـ revenue. Spark هو اللي بيعمل الـ aggregation ده في real-time ويكتب النتايج في SQLite كل 15 ثانية</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">❓ أسئلة متوقعة</div>
+      <div class="qa-list">
+        <div class="qa-item">
+          <div class="qa-q">وضح الـ pipeline كاملة خطوة خطوة.</div>
+          <div class="qa-a">① Producer بيقرأ من CSV ويبعت messages لـ Kafka (raw topic). ② NiFi بيقرأ من raw، بيفلتر الغلط، وبيكتب على Kafka (clean topic). ③ Spark بيقرأ من clean topic ويعمل aggregations كل دقيقة لكل منتج. ④ النتايج بتتخزن في SQLite وanalysis.py بيجاوب على أسئلة البيزنيس.</div>
+        </div>
+        <div class="qa-item">
+          <div class="qa-q">ليه Kafka في النص ومش بعتنا البيانات مباشرة من Producer لـ NiFi؟</div>
+          <div class="qa-a">Kafka بيعمل Decoupling — كل system مش عارفة حاجة عن التانية. لو بدلنا أي system مش هنغير في التانية. كمان بيخزن على disk — لو NiFi أو Spark وقعوا البيانات مش بتضيع.</div>
+        </div>
+        <div class="qa-item">
+          <div class="qa-q">ليه topic اتنين (raw وclean) مش واحدة بس؟</div>
+          <div class="qa-a">Separation of Concerns — raw topic للبيانات كما جت، clean topic بعد الـ ETL. لو مستقبلاً ضفنا system تاني يقرأ البيانات النظيفة، هيقرأ من clean مباشرة من غير ما يعمل ETL تاني.</div>
+        </div>
+        <div class="qa-item">
+          <div class="qa-q">إيه الفرق بين دور NiFi ودور Spark؟</div>
+          <div class="qa-a">NiFi متخصص في ETL — الفلترة والتحويل. Spark متخصص في distributed processing والـ aggregations. كل tool بتعمل اللي بتتقنه — ده اللي بيخلي الـ pipeline أسرع وأسهل في الـ debugging.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">🗣️ ممكن تقول في المناقشة</div>
+      <div class="speech-block">
+        <p>البروجكت ده Real-Time E-Commerce Analytics Pipeline — بيحلل بيانات موقع تجاري لحظياً. بنستخدم 3 tools رئيسية: Kafka وهو Distributed Event Streaming Platform — بيستقبل الـ events من الـ CSV ويوزعها على الـ systems التانية في نفس الوقت، وبيخزنها على disk علشان البيانات متضيعش. NiFi وهو Data Flow Automation Tool — بيستقبل البيانات الخام من Kafka، بيفلتر الغلط، وبيبعت البيانات النظيفة. Spark وهو Distributed Processing Engine — بيقرأ البيانات النظيفة ويعمل aggregations في real-time علشان نعرف كل منتج عمل كام views وكام purchase كل دقيقة. البيانات بتتحرك كده: <span style="direction:ltr;display:inline-block">CSV → Kafka (raw) → NiFi → Kafka (clean) → Spark → SQLite → Analysis</span>.</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ==================== MEMBER 2 ==================== -->
+<div class="member-card">
+  <div class="member-header">
+    <div class="member-num" style="background:#10b981">2</div>
+    <div class="member-title">
+      <h2>Producer — <code style="font-size:14px">producer-with-data.py</code></h2>
+      <p>إزاي البيانات بتدخل Kafka من الـ CSV</p>
+    </div>
+  </div>
+  <div class="member-body">
+
+    <div class="section">
+      <div class="section-label">📚 من منين تذاكر</div>
+      <div class="study-block">
+        <div class="study-row">
+          <span class="study-label">الملف</span>
+          <span class="study-value"><code>producer-with-data.py</code> — كل الملف سطر 1 لسطر 50</span>
+        </div>
+        <div class="study-row">
+          <span class="study-label" style="direction:ltr;display:inline-block">سطر 1 → 11</span>
+          <span class="study-value">الـ imports وإنشاء الـ KafkaProducer</span>
+        </div>
+        <div class="study-row">
+          <span class="study-label" style="direction:ltr;display:inline-block">سطر 13 → 18</span>
+          <span class="study-value">الـ event_map — Data Standardization</span>
+        </div>
+        <div class="study-row">
+          <span class="study-label" style="direction:ltr;display:inline-block">سطر 20 → 27</span>
+          <span class="study-value">قراءة الـ CSV ومعالجة الـ price الغلط</span>
+        </div>
+        <div class="study-row">
+          <span class="study-label" style="direction:ltr;display:inline-block">سطر 29 → 50</span>
+          <span class="study-value">بناء الـ payload وإرسال الـ message وسبب الـ sleep</span>
+        </div>
+      </div>
+      <div class="code-block" style="margin-top:12px">
+        <div class="code-header">
+          <span class="file-name">producer-with-data.py</span>
+          <span class="line-range">سطر 1 — 50 (كل الملف)</span>
+        </div>
+        <pre><span class="cm"># ══════════════════════════════════════════════════════
+#  المكتبات المستخدمة
+# ══════════════════════════════════════════════════════</span>
+<span class="ln">1</span> <span class="kw">import</span> csv                  <span class="cm"># ← Reads the CSV file row by row using DictReader; each row becomes a Python dict</span>
+<span class="ln">2</span> <span class="kw">import</span> json                 <span class="cm"># ← Serializes Python dicts to JSON strings, then encodes to bytes for Kafka</span>
+<span class="ln">3</span> <span class="kw">import</span> time                 <span class="cm"># ← Provides sleep() to add a delay between messages — simulates real-time user activity</span>
+<span class="ln">4</span> <span class="kw">from</span> kafka <span class="kw">import</span> KafkaProducer  <span class="cm"># ← Kafka client library — provides KafkaProducer to publish messages to Kafka topics</span>
+<span class="ln">5</span>
+<span class="ln">6</span> CSV_PATH = <span class="st">"C:/bigdata/ecommerce_project/2020-Jan.csv"</span>  <span class="cm"># ← Full path to the source CSV file; change this if the file is in a different location</span>
+<span class="ln">7</span>
+<span class="cm"># ══════════════════════════════════════════════════════
+#  إنشاء الـ Producer وربطه بـ Kafka
+# ══════════════════════════════════════════════════════</span>
+<span class="ln">8</span> producer = <span class="fn">KafkaProducer</span>(
+<span class="ln">9</span>     bootstrap_servers=<span class="st">"localhost:9092"</span>,          <span class="cm"># ← Address of the Kafka Broker (host:port). All messages go through this broker</span>
+<span class="ln">10</span>    value_serializer=<span class="kw">lambda</span> v: json.<span class="fn">dumps</span>(v).<span class="fn">encode</span>(<span class="st">"utf-8"</span>)
+<span class="ln">11</span>    <span class="cm"># ↑ Kafka only accepts bytes, not Python objects.
+    #   This lambda runs automatically on every send():
+    #   dict → json.dumps() → JSON string → .encode("utf-8") → bytes</span>
+<span class="ln">12</span> )
+<span class="ln">13</span>
+<span class="cm"># ══════════════════════════════════════════════════════
+#  توحيد أسماء الـ Events (Data Standardization)
+# ══════════════════════════════════════════════════════</span>
+<span class="ln">14</span> event_map = {
+<span class="ln">15</span>     <span class="st">"view"</span>: <span class="st">"view"</span>,                              <span class="cm"># ← "view" in the CSV is already the correct name — no change needed</span>
+<span class="ln">16</span>     <span class="st">"cart"</span>: <span class="st">"add_to_cart"</span>,                       <span class="cm"># ← "cart" is the raw CSV value but it's ambiguous — renamed to "add_to_cart" for consistency</span>
+<span class="ln">17</span>     <span class="st">"purchase"</span>: <span class="st">"purchase"</span>,                      <span class="cm"># ← "purchase" in the CSV is already the correct name — no change needed</span>
+<span class="ln">18</span>     <span class="st">"remove_from_cart"</span>: <span class="st">"remove_from_cart"</span>       <span class="cm"># ← "remove_from_cart" in the CSV is already the correct name — no change needed</span>
+<span class="ln">19</span> }
+<span class="ln">20</span>
+<span class="cm"># ══════════════════════════════════════════════════════
+#  قراءة الـ CSV وإرسال كل سطر كـ Message على Kafka
+# ══════════════════════════════════════════════════════</span>
+<span class="ln">21</span> <span class="kw">with</span> <span class="fn">open</span>(CSV_PATH, mode=<span class="st">"r"</span>, encoding=<span class="st">"utf-8"</span>) <span class="kw">as</span> f:
+<span class="ln">22</span>     reader = csv.<span class="fn">DictReader</span>(f)      <span class="cm"># ← Wraps the file so each row is a dict like {"event_type": "view", "price": "1.5", ...}
+    #   Column names come from the first line (CSV header)</span>
+<span class="ln">23</span>     <span class="kw">for</span> row <span class="kw">in</span> reader:              <span class="cm"># ← Loops through every data row in the CSV; each iteration processes one user event</span>
+<span class="ln">24</span>
+<span class="cm">         # ─── Price Handling — the CSV has missing or non-numeric price values ───</span>
+<span class="ln">25</span>         raw_price = row.<span class="fn">get</span>(<span class="st">"price"</span>, <span class="st">""</span>).<span class="fn">strip</span>()   <span class="cm"># ← .get() returns "" if "price" key is missing; .strip() removes spaces/newlines</span>
+<span class="ln">26</span>         <span class="kw">try</span>:
+<span class="ln">27</span>             price = <span class="fn">float</span>(raw_price) <span class="kw">if</span> raw_price <span class="kw">else</span> <span class="nb">None</span>
+<span class="ln">28</span>             <span class="cm"># ↑ Two cases:
+            #   1. raw_price is "" (empty cell) → condition is False → price = None immediately
+            #   2. raw_price has a value like "1.50" → float("1.50") = 1.5</span>
+<span class="ln">29</span>         <span class="kw">except</span> ValueError:
+<span class="ln">30</span>             price = <span class="nb">None</span>              <span class="cm"># ← float("N/A") raises ValueError — we catch it and set price=None so the script keeps running</span>
+<span class="ln">31</span>
+<span class="cm">         # ─── Product Name Builder — combines brand + product_id into one readable string ───</span>
+<span class="ln">32</span>         brand = row.<span class="fn">get</span>(<span class="st">"brand"</span>, <span class="st">""</span>).<span class="fn">strip</span>()
+<span class="ln">33</span>         product_id = row.<span class="fn">get</span>(<span class="st">"product_id"</span>, <span class="st">""</span>).<span class="fn">strip</span>()
+<span class="ln">34</span>         product = <span class="fn">f</span><span class="st">"{brand} ({product_id})"</span> <span class="kw">if</span> brand <span class="kw">else</span> <span class="fn">f</span><span class="st">"Product_{product_id}"</span>
+<span class="ln">35</span>         <span class="cm"># ↑ Why combine them? product_id alone (e.g. "1004856") is unreadable.
+        #   With brand: "Samsung (1004856)" is immediately clear.
+        #   Without brand: "Product_1004856" is a safe fallback that keeps the ID visible</span>
+<span class="ln">36</span>
+<span class="cm">         # ─── Remaining Fields ───</span>
+<span class="ln">37</span>         category = row.<span class="fn">get</span>(<span class="st">"category_code"</span>, <span class="st">""</span>).<span class="fn">strip</span>() <span class="kw">or</span> row.<span class="fn">get</span>(<span class="st">"category_id"</span>, <span class="st">""</span>).<span class="fn">strip</span>()
+<span class="ln">38</span>         <span class="cm"># ↑ category_code (e.g. "electronics.smartphone") is preferred — it's human-readable.
+        #   If the row has no category_code, we fall back to category_id (a numeric string).
+        #   The "or" short-circuits: if the left side is a non-empty string it's used, else try right</span>
+<span class="ln">39</span>         raw_event = row.<span class="fn">get</span>(<span class="st">"event_type"</span>, <span class="st">""</span>).<span class="fn">strip</span>()
+<span class="ln">40</span>         event_type = event_map.<span class="fn">get</span>(raw_event, raw_event)   <span class="cm"># ← Normalizes the event name using the event_map dict.
+        #   If raw_event is not in the map, it's returned unchanged (safe default)</span>
+<span class="ln">41</span>         timestamp = row.<span class="fn">get</span>(<span class="st">"event_time"</span>, <span class="st">""</span>).<span class="fn">replace</span>(<span class="st">" UTC"</span>, <span class="st">""</span>).<span class="fn">strip</span>()
+<span class="ln">42</span>         <span class="cm"># ↑ The CSV timestamps end with " UTC" (e.g. "2020-01-01 00:00:00 UTC").
+        #   Spark's cast(TimestampType()) does not accept " UTC" — it fails silently and returns null.
+        #   .replace(" UTC", "") removes that suffix so Spark can parse it correctly</span>
+<span class="ln">43</span>
+<span class="cm">         # ─── Payload Assembly — this dict becomes the Kafka message body ───</span>
+<span class="ln">44</span>         payload = {
+<span class="ln">45</span>             <span class="st">"user_id"</span>: row.<span class="fn">get</span>(<span class="st">"user_id"</span>, <span class="st">""</span>).<span class="fn">strip</span>(),   <span class="cm"># ← Unique identifier for the user who triggered this event</span>
+<span class="ln">46</span>             <span class="st">"event_type"</span>: event_type,                     <span class="cm"># ← Normalized event type — always one of: view, add_to_cart, purchase, remove_from_cart</span>
+<span class="ln">47</span>             <span class="st">"product"</span>: product,                           <span class="cm"># ← Human-readable product name built above from brand + product_id</span>
+<span class="ln">48</span>             <span class="st">"category"</span>: category,                         <span class="cm"># ← Product category — either the code (readable) or category_id (numeric fallback)</span>
+<span class="ln">49</span>             <span class="st">"price"</span>: price,                               <span class="cm"># ← Float price if parseable (e.g. 1.5), or None if the CSV cell was empty/invalid</span>
+<span class="ln">50</span>             <span class="st">"timestamp"</span>: timestamp                        <span class="cm"># ← Cleaned timestamp string — " UTC" already stripped above so Spark can parse it</span>
+<span class="ln">51</span>         }
+<span class="ln">52</span>
+<span class="cm">         # ─── Kafka Send ───</span>
+<span class="ln">53</span>         producer.<span class="fn">send</span>(<span class="st">"raw_ecommerce_events"</span>, value=payload)   <span class="cm"># ← Publishes payload to the "raw_ecommerce_events" Kafka topic.
+        #   The value_serializer converts it to bytes automatically before sending</span>
+<span class="ln">54</span>         time.<span class="fn">sleep</span>(<span class="nm">0.05</span>)   <span class="cm"># ← Pauses 50 ms between each message → 20 messages/second.
+        #   Without this, the entire CSV (millions of rows) would flood Kafka in seconds.
+        #   This delay makes the stream behave like real live user traffic</span>
+<span class="ln">55</span>
+<span class="ln">56</span> producer.<span class="fn">flush</span>()          <span class="cm"># ← KafkaProducer buffers messages internally for efficiency.
+    #   flush() blocks until every buffered message has been acknowledged by the Broker.
+    #   Without flush(), the last batch of messages might be lost when the script ends</span></pre>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">❓ أسئلة متوقعة</div>
+      <div class="qa-list">
+        <div class="qa-item">
+          <div class="qa-q">ليه عملنا <code>value_serializer</code>؟</div>
+          <div class="qa-a">Kafka مش بيفهم Python dictionaries — بيفهم bytes بس. الـ serializer بيحول الـ dictionary لـ JSON string وبعدين لـ bytes. بدونه Kafka هيديك error.</div>
+        </div>
+        <div class="qa-item">
+          <div class="qa-q">ليه عملنا <code>event_map</code>؟</div>
+          <div class="qa-a">في الـ CSV، الـ add-to-cart بيتسمى "cart" — اسم غير واضح. عملنا map بيحوله لـ "add_to_cart" علشان Spark وNiFi يفهموا البيانات بشكل موحد. ده Data Standardization.</div>
+        </div>
+        <div class="qa-item">
+          <div class="qa-q">ليه <code>try/except</code> في الـ price؟</div>
+          <div class="qa-a">في الـ CSV في rows فيها price فاضي أو قيمة غلط زي "N/A". لو عملنا float("N/A") هيديك ValueError ويوقف البرنامج كله. فبنعمل try — لو نجح تمام، لو فشل نحط None ونكمل.</div>
+        </div>
+        <div class="qa-item">
+          <div class="qa-q">ليه <code>time.sleep(0.05)</code>؟</div>
+          <div class="qa-a">علشان نحاكي real-time — ده معناه 20 message في الثانية. لو بعتنا كل الـ CSV في ثانية واحدة، ما يبقاش real-time يبقى batch. الـ sleep بيخلي الـ pipeline يشتغل كأن المستخدمين شاغلين الموقع دلوقتي.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">🗣️ ممكن تقول في المناقشة</div>
+      <div class="speech-block">
+        <p>أنا مسؤول عن أول خطوة — إزاي البيانات بتدخل Kafka. بنقرأ من 2020-Jan.csv وكل row بتتحول لـ Kafka message. أهم حاجتين: أول حاجة الـ event_map — في الـ CSV الـ add-to-cart اسمه "cart"، فبنوحده لـ "add_to_cart" علشان كل الـ system تتكلم بنفس اللغة. تاني حاجة معالجة الـ price — في rows فيها price غلط أو فاضي، بنعمل try/except علشان البرنامج ما يوقفش. وعملنا time.sleep(0.05) علشان نبعت 20 message في الثانية ونحاكي real-time stream حقيقي.</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ==================== MEMBER 3 ==================== -->
+<div class="member-card">
+  <div class="member-header">
+    <div class="member-num" style="background:#f59e0b">3</div>
+    <div class="member-title">
+      <h2>NiFi — ConsumeKafka + QueryRecord</h2>
+      <p>قراءة البيانات من Kafka وفلترة الـ prices الغلط بـ SQL Query</p>
+    </div>
+  </div>
+  <div class="member-body">
+
+    <div class="section">
+      <div class="section-label">📚 من منين تذاكر</div>
+      <div class="study-block">
+        <div class="study-row">
+          <span class="study-label">الصور</span>
+          <span class="study-value">صورة 11 و12 (ConsumeKafka) + صور QueryRecord الجديدة (Properties + Canvas)</span>
+        </div>
+        <div class="study-row">
+          <span class="study-label">المفاهيم</span>
+          <span class="study-value">FlowFile — Controller Services — QueryRecord بـ SQL بدل XPath</span>
+        </div>
+        <div class="study-row">
+          <span class="study-label">ملحوظة</span>
+          <span class="study-value">مفيش كود Python — كله NiFi configuration في الصور</span>
+        </div>
+      </div>
+      <!-- NiFi IMAGES Member 3 -->
+      <div class="nifi-images" style="margin-top:12px">
+        <div class="nifi-img-wrap">
+          <div class="nifi-img-label">صورة 12 — ConsumeKafka · Properties (raw topic + earliest)</div>
+          <img src="/mnt/user-data/uploads/b5985af5-image.jpg" alt="ConsumeKafka Properties">
+        </div>
+        <div class="nifi-img-wrap">
+          <div class="nifi-img-label">صورة 11 — ConsumeKafka · Relationships (success)</div>
+          <img src="/mnt/user-data/uploads/8ff894b1-image.jpg" alt="ConsumeKafka Relationships">
+        </div>
+        <div class="nifi-img-wrap nifi-img-full">
+          <div class="nifi-img-label">Controller Services — JsonTreeReader + JsonRecordSetWriter + Kafka3ConnectionService (Enabled)</div>
+          <img src="/mnt/user-data/uploads/bff1ff02-image.png" alt="Controller Services">
+        </div>
+        <div class="nifi-img-wrap nifi-img-full">
+          <div class="nifi-img-label">NiFi Flow الجديد — 5 Processors: ConsumeKafka → QueryRecord → UpdateAttribute → JoltTransformJSON → PublishKafka</div>
+          <img src="/mnt/user-data/uploads/2cf72752-image.png" alt="NiFi Flow 5 Processors">
+        </div>
+        <div class="nifi-img-wrap nifi-img-full">
+          <div class="nifi-img-label">QueryRecord · Properties — Record Reader: JsonTreeReader | Record Writer: JsonRecordSetWriter | valid_price: SELECT * FROM FLOWFILE WHERE price...</div>
+          <img src="/mnt/user-data/uploads/50b4e67d-image.png" alt="QueryRecord Properties">
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ الـ 5 Processors جدول ═══ -->
+    <div class="section">
+      <div class="section-label">🔄 الـ 5 Processors — كل واحد بيعمل إيه</div>
+      <div style="border-radius:10px; overflow:hidden; border:1px solid var(--border)">
+        <table class="cols-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Processor</th>
+              <th>المسؤول</th>
+              <th>بيعمل إيه</th>
+              <th>Input → Output</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="font-weight:700;color:#f59e0b">1</td>
+              <td class="col-name">ConsumeKafka</td>
+              <td><span class="pill" style="background:#f59e0b;font-size:11px">Member 3</span></td>
+              <td>بيقرأ messages من Kafka topic الخام ويحولها FlowFiles</td>
+              <td><code>raw_ecommerce_events</code> → FlowFile</td>
+            </tr>
+            <tr>
+              <td style="font-weight:700;color:#f59e0b">2</td>
+              <td class="col-name">QueryRecord</td>
+              <td><span class="pill" style="background:#f59e0b;font-size:11px">Member 3</span></td>
+              <td>بيفلتر الـ records بـ SQL — <code>WHERE price &gt; 0</code> يشيل الـ price الفاضي أو الصفر</td>
+              <td>FlowFile → FlowFile نظيف</td>
+            </tr>
+            <tr>
+              <td style="font-weight:700;color:#8b5cf6">3</td>
+              <td class="col-name">UpdateAttribute</td>
+              <td><span class="pill" style="background:#8b5cf6;font-size:11px">Member 4</span></td>
+              <td>بيضيف metadata على الـ FlowFile: <code>pipeline_stage=cleaned</code> و<code>processed_at</code> و<code>source_system</code></td>
+              <td>FlowFile → FlowFile + attributes</td>
+            </tr>
+            <tr>
+              <td style="font-weight:700;color:#8b5cf6">4</td>
+              <td class="col-name">JoltTransformJSON</td>
+              <td><span class="pill" style="background:#8b5cf6;font-size:11px">Member 4</span></td>
+              <td>بيحول شكل الـ JSON — بيدمج الـ attributes الجديدة (pipeline_stage إلخ) جوا الـ content</td>
+              <td>FlowFile → FlowFile JSON معدّل</td>
+            </tr>
+            <tr>
+              <td style="font-weight:700;color:#8b5cf6">5</td>
+              <td class="col-name">PublishKafka</td>
+              <td><span class="pill" style="background:#8b5cf6;font-size:11px">Member 4</span></td>
+              <td>بيبعت الـ FlowFile للـ topic النظيف في Kafka</td>
+              <td>FlowFile → <code>cleaned_ecommerce_events</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ═══ Controller Services ═══ -->
+    <div class="section">
+      <div class="section-label">⚙️ Controller Services — الخدمات المشتركة</div>
+      <p style="color:var(--text-muted);font-size:14px;margin-bottom:12px">Controller Services مش Processors — هم <strong>خدمات مشتركة</strong> بيستخدمها أكتر من Processor. لازم تكون <code>Enabled</code> قبل ما الـ Processors تشتغل.</p>
+      <div style="border-radius:10px; overflow:hidden; border:1px solid var(--border)">
+        <table class="cols-table">
+          <thead>
+            <tr>
+              <th>Controller Service</th>
+              <th>بيعمل إيه</th>
+              <th>بيستخدمه مين</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="col-name">JsonTreeReader</td>
+              <td>بيعرّف NiFi يقرأ الـ FlowFile Content كـ JSON tree — يعني يفهم إن <code>{"price": 1.5}</code> ده JSON مش مجرد نص</td>
+              <td><strong>QueryRecord</strong> (محتاجه علشان يعمل SELECT على الـ JSON)</td>
+            </tr>
+            <tr>
+              <td class="col-name">JsonRecordSetWriter</td>
+              <td>بيعرّف NiFi يكتب النتيجة بعد الفلترة كـ JSON records — الـ output يبقى JSON صح</td>
+              <td><strong>QueryRecord</strong> (محتاجه علشان يكتب الـ output بعد الفلترة)</td>
+            </tr>
+            <tr>
+              <td class="col-name">Kafka3ConnectionService</td>
+              <td>بيمسك إعدادات الاتصال بـ Kafka (عنوان الـ Broker <code>localhost:9092</code>، الـ security إلخ) في مكان واحد مشترك</td>
+              <td><strong>ConsumeKafka</strong> + <strong>PublishKafka</strong> (الاتنين بيتصلوا بـ Kafka)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="background:var(--code-bg);border-radius:8px;padding:12px 16px;margin-top:12px;border:1px solid var(--border);font-size:13px">
+        <strong>⚠️ لو Controller Service مش Enabled:</strong><br>
+        QueryRecord هيفضل في حالة <code>Invalid</code> ومش هيشتغل — لأنه بيحاول يستخدم JsonTreeReader اللي مش شغال.<br>
+        ConsumeKafka وPublishKafka مش هيلاقوا connection settings — ومش هيعرفوا يوصلوا لـ Kafka.<br>
+        <span style="color:#10b981;font-weight:600">الحل: تعمل Enable للـ 3 services الأول قبل ما تشغل الـ Flow.</span>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">❓ أسئلة متوقعة</div>
+      <div class="qa-list">
+        <div class="qa-item">
+          <div class="qa-q">ليه <code>Auto Offset Reset: earliest</code> في NiFi مش latest؟</div>
+          <div class="qa-a">NiFi هو اللي بيعمل الـ ETL — لو بدأ من latest ومعاه messages قديمة في الـ topic، هيفوته بيانات. فبيبدأ من earliest علشان ما يفوتهوش. Spark بالعكس بيستخدم latest لأنه بيهتم بالـ real-time بس مش اللي فات.</div>
+        </div>
+        <div class="qa-item">
+          <div class="qa-q">إيه الفرق بين Attribute وContent في NiFi؟</div>
+          <div class="qa-a">الـ FlowFile زي خطاب. الـ Content هو الكلام جوا الخطاب — ده الـ JSON data الحقيقية. الـ Attributes هي البيانات المكتوبة على الظرف من برا — زي المرسل والتاريخ. QueryRecord بيشتغل على الـ Content مباشرة بـ SQL.</div>
+        </div>
+        <div class="qa-item">
+          <div class="qa-q">إيه هي الـ Controller Services وليه محتاجينها؟</div>
+          <div class="qa-a">Controller Services هي خدمات مشتركة بيستخدمها أكتر من Processor. JsonTreeReader بيعرف NiFi يقرأ الـ FlowFile كـ JSON tree. JsonRecordSetWriter بيعرفه يكتب النتيجة كـ JSON records. Kafka3ConnectionService بيمسك الـ connection settings للـ Kafka. من غيرهم، QueryRecord ما يعرفش يشتغل.</div>
+        </div>
+        <div class="qa-item">
+          <div class="qa-q">ليه QueryRecord أحسن من EvaluateJsonPath + RouteOnAttribute؟</div>
+          <div class="qa-a">EvaluateJsonPath + RouteOnAttribute كانوا processor-ين منفصلين — استخراج القيمة كـ Attribute وبعدين فلترة. QueryRecord بيعمل الاتنين في خطوة واحدة بـ SQL: <code>SELECT * FROM FLOWFILE WHERE price &gt; 0</code> — أبسط وأسرع وأوضح.</div>
+        </div>
+        <div class="qa-item">
+          <div class="qa-q">ليه بنفلتر الـ price في NiFi ومش في Spark؟</div>
+          <div class="qa-a">علشان نوقف البيانات الغلط مبكراً قبل ما تكمل في الـ pipeline. لو وصلت لـ Spark، هيتعمل processing عليها وبعدين هتتحذف — ده هدر في الـ resources. أحسن نحذفها في NiFi من الأول.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">🗣️ ممكن تقول في المناقشة</div>
+      <div class="speech-block">
+        <p>أنا مسؤول عن أول processor-ين في الـ flow الجديد. الأول ConsumeKafka — بيقرأ من raw_ecommerce_events وكل message بتتحول لـ FlowFile. استخدمنا earliest علشان NiFi يقرأ كل البيانات من الأول. التاني QueryRecord — ده بيحل محل processor-ين قدام كانوا: EvaluateJsonPath وRouteOnAttribute. دلوقتي بـ SQL query واحدة: SELECT * FROM FLOWFILE WHERE price > 0 — الـ records اللي الـ price بتاعها صفر أو فاضي بتتحذف تلقائياً. QueryRecord محتاج Controller Services علشان يشتغل — JsonTreeReader علشان يقدر يقرأ الـ JSON، وJsonRecordSetWriter علشان يكتب النتيجة.</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ==================== MEMBER 4 ==================== -->
+<div class="member-card">
+  <div class="member-header">
+    <div class="member-num" style="background:#8b5cf6">4</div>
+    <div class="member-title">
+      <h2>NiFi — UpdateAttribute + JoltTransformJSON + PublishKafka</h2>
+      <p>إضافة metadata وكتابة البيانات على الـ clean topic</p>
+    </div>
+  </div>
+  <div class="member-body">
+
+    <div class="section">
+      <div class="section-label">📚 من منين تذاكر</div>
+      <div class="study-block">
+        <div class="study-row">
+          <span class="study-label">الصور</span>
+          <span class="study-value">صورة 5 و6 (UpdateAttribute) + صورة 4 و3 (JoltTransformJSON) + صورة 1 و2 (PublishKafka)</span>
+        </div>
+        <div class="study-row">
+          <span class="study-label">المفاهيم</span>
+          <span class="study-value">الفرق بين Attribute وContent — Jolt Transform — Delivery Guarantee</span>
+        </div>
+        <div class="study-row">
+          <span class="study-label">ملحوظة</span>
+          <span class="study-value">مفيش كود Python — كله NiFi configuration في الصور</span>
+        </div>
+      </div>
+      <!-- NiFi IMAGES Member 4 -->
+      <div class="nifi-images" style="margin-top:12px">
+        <div class="nifi-img-wrap nifi-img-full">
+          <div class="nifi-img-label">صورة 13 — NiFi Flow الكامل — الـ 5 Processors (القديم قبل الـ update)</div>
+          <img src="/mnt/user-data/uploads/1cd43fd2-image.jpg" alt="NiFi Full Flow">
+        </div>
+        <div class="nifi-img-wrap">
+          <div class="nifi-img-label">صورة 6 — UpdateAttribute · Properties (pipeline_stage / processed_at / source_system)</div>
+          <img src="/mnt/user-data/uploads/75d4696c-image.jpg" alt="UpdateAttribute Properties">
+        </div>
+        <div class="nifi-img-wrap">
+          <div class="nifi-img-label">صورة 5 — UpdateAttribute · Relationships (success)</div>
+          <img src="/mnt/user-data/uploads/f6e747e0-image.jpg" alt="UpdateAttribute Relationships">
+        </div>
+        <div class="nifi-img-wrap">
+          <div class="nifi-img-label">صورة 4 — JoltTransformJSON · Properties (Modify-Overwrite)</div>
+          <img src="/mnt/user-data/uploads/236d37e9-image.jpg" alt="JoltTransformJSON Properties">
+        </div>
+        <div class="nifi-img-wrap">
+          <div class="nifi-img-label">صورة 3 — JoltTransformJSON · Relationships</div>
+          <img src="/mnt/user-data/uploads/ea55ff0b-image.jpg" alt="JoltTransformJSON Relationships">
+        </div>
+        <div class="nifi-img-wrap">
+          <div class="nifi-img-label">صورة 2 — PublishKafka · Properties (cleaned topic + Replicated)</div>
+          <img src="/mnt/user-data/uploads/851d91fb-image.jpg" alt="PublishKafka Properties">
+        </div>
+        <div class="nifi-img-wrap">
+          <div class="nifi-img-label">صورة 1 — PublishKafka · Relationships (failure/success)</div>
+          <img src="/mnt/user-data/uploads/e8328d34-image.jpg" alt="PublishKafka Relationships">
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">❓ أسئلة متوقعة</div>
+      <div class="qa-list">
+        <div class="qa-item">
+          <div class="qa-q">ليه محتاجين UpdateAttribute وJoltTransformJSON مع بعض؟</div>
+          <div class="qa-a">UpdateAttribute بيضيف المعلومات كـ Attributes على الـ FlowFile — دي موجودة في NiFi بس وما بتتبعتش مع الـ message على Kafka. JoltTransformJSON بياخد نفس المعلومات ويحطها جوا الـ JSON Content علشان Spark يلاقيها لما يقرأ الـ message.</div>
+        </div>
+        <div class="qa-item">
+          <div class="qa-q">إيه معنى <code>Delivery Guarantee: Replicated</code>؟</div>
+          <div class="qa-a">معناه إن Kafka مش بيقول success غير لما الـ message اتكتبت على الـ Leader Broker والـ Follower Brokers كمان. لو استخدمنا Leader only، لو الـ Leader وقع قبل ما يعمل replicate، البيانات بتضيع. Replicated بيضمن إن البيانات محفوظة على أكتر من broker.</div>
+        </div>
+        <div class="qa-item">
+          <div class="qa-q">ليه بنكتب على topic تانية مش على نفس الـ raw topic؟</div>
+          <div class="qa-a">علشان نفصل البيانات الخام عن النظيفة. لو كتبنا على نفس الـ topic، Spark هيشوف البيانات الخام والنظيفة مع بعض ومش هيعرف يفرق بينهم. Topic منفصلة = clean data جاهزة للاستخدام.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">🗣️ ممكن تقول في المناقشة</div>
+      <div class="speech-block">
+        <p>أنا مسؤول عن آخر 3 processors في NiFi. الأول UpdateAttribute — بيضيف 3 معلومات: pipeline_stage=cleaned وprocessed_at بالوقت الحالي تلقائياً وsource_system=nifi-etl. التاني JoltTransformJSON — ده مهم جداً لأن UpdateAttribute بيضيف المعلومات على الـ Attributes بس، والـ Attributes ما بتتبعتش مع الـ message على Kafka. فـ Jolt بيحط نفس المعلومات جوا الـ JSON Content علشان Spark يلاقيها. التالت PublishKafka — بيبعت على cleaned_ecommerce_events بضمان Replicated Delivery يعني البيانات محفوظة على أكتر من broker.</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ==================== MEMBER 5 ==================== -->
+<div class="member-card">
+  <div class="member-header">
+    <div class="member-num" style="background:#ef4444">5</div>
+    <div class="member-title">
+      <h2>Spark — Setup + Schema + Reading from Kafka</h2>
+      <p><code style="font-size:13px">spark_streamingtodata.py</code> — سطر 1 لسطر 81</p>
+    </div>
+  </div>
+  <div class="member-body">
+
+    <div class="section">
+      <div class="section-label">📚 من منين تذاكر</div>
+      <div class="study-block">
+        <div class="study-row">
+          <span class="study-label" style="direction:ltr;display:inline-block">سطر 1 → 8</span>
+          <span class="study-value">الـ imports — SparkSession وكل الـ functions المستخدمة</span>
+        </div>
+        <div class="study-row">
+          <span class="study-label" style="direction:ltr;display:inline-block">سطر 10 → 33</span>
+          <span class="study-value">المسارات وتعريف جدول SQLite</span>
+        </div>
+        <div class="study-row">
+          <span class="study-label" style="direction:ltr;display:inline-block">سطر 35 → 48</span>
+          <span class="study-value">الـ SparkSession configuration وكل config وليه موجودة</span>
+        </div>
+        <div class="study-row">
+          <span class="study-label" style="direction:ltr;display:inline-block">سطر 50 → 62</span>
+          <span class="study-value">تعريف الـ Schema وليه ضروري في الـ Streaming</span>
+        </div>
+        <div class="study-row">
+          <span class="study-label" style="direction:ltr;display:inline-block">سطر 64 → 73</span>
+          <span class="study-value">الـ readStream من Kafka وكل الـ options</span>
+        </div>
+        <div class="study-row">
+          <span class="study-label" style="direction:ltr;display:inline-block">سطر 75 → 81</span>
+          <span class="study-value">تحويل الـ JSON وعمل الـ events DataFrame — Narrow Transformations</span>
+        </div>
+      </div>
+      <div class="code-block" style="margin-top:12px">
+        <div class="code-header">
+          <span class="file-name">spark_streamingtodata.py</span>
+          <span class="line-range">سطر 1 — 81</span>
+        </div>
+        <pre><span class="cm"># ══════════════════════════════════════════════════════
+#  المكتبات — Spark + SQLite + Types
+# ══════════════════════════════════════════════════════</span>
+<span class="ln">1</span>  <span class="kw">import</span> os       <span class="cm"># ← Provides os.path.dirname / abspath / join to build file paths that work on any OS</span>
+<span class="ln">2</span>  <span class="kw">import</span> sqlite3  <span class="cm"># ← Python's built-in SQLite library — no installation needed; we write aggregated metrics here</span>
+<span class="ln">3</span>  <span class="kw">import</span> pyspark  <span class="cm"># ← Imported only to read pyspark.__version__ — used to pick the right Kafka package name</span>
+<span class="ln">4</span>  <span class="kw">from</span> pyspark.sql <span class="kw">import</span> SparkSession  <span class="cm"># ← SparkSession is the single entry point to all Spark functionality.
+    #   You cannot create DataFrames or run queries without it</span>
+<span class="ln">5</span>  <span class="kw">from</span> pyspark.sql.functions <span class="kw">import</span> (
+<span class="ln">6</span>      from_json,  <span class="cm"># ← Parses a JSON string column into a Spark StructType (a struct with named fields)</span>
+<span class="ln">7</span>      col,        <span class="cm"># ← Creates a Column reference by name — used in select(), filter(), withColumn(), etc.</span>
+<span class="ln">8</span>      window,     <span class="cm"># ← Groups events into fixed time buckets (e.g. all events from 10:00→10:01 go in one bucket)</span>
+<span class="ln">9</span>      count,      <span class="cm"># ← Counts the number of rows, optionally with a when() condition to count only matching rows</span>
+<span class="ln">10</span>     sum <span class="kw">as</span> _sum, <span class="cm"># ← Sums numeric values in a column.
+    #   Named _sum (not sum) to avoid overwriting Python's built-in sum() function</span>
+<span class="ln">11</span>     when,       <span class="cm"># ← Conditional expression inside Spark — like SQL CASE WHEN.
+    #   when(condition, value).otherwise(default)</span>
+<span class="ln">12</span>     expr,       <span class="cm"># ← Lets you write SQL expressions as a string inside a withColumn call.
+    #   Used here for GREATEST() which has no direct Python equivalent</span>
+<span class="ln">13</span>     coalesce,   <span class="cm"># ← Evaluates columns left to right and returns the first one that is not null.
+    #   Used as a fallback chain: product → product_name → item</span>
+<span class="ln">14</span>     first       <span class="cm"># ← Returns the first non-null value in a group — used for metadata columns
+    #   that are the same for all rows in a window (pipeline_stage, source_system, etc.)</span>
+<span class="ln">15</span> )
+<span class="ln">16</span> <span class="kw">from</span> pyspark.sql.types <span class="kw">import</span> StructType, StructField, StringType, DoubleType, TimestampType
+<span class="ln">17</span> <span class="cm"># ↑ Type classes used when defining the schema:
+    #   StructType = the whole schema (a list of fields)
+    #   StructField = one field definition (name, type, nullable)
+    #   StringType / DoubleType / TimestampType = the data type for each field</span>
+<span class="ln">18</span>
+<span class="cm"># ══════════════════════════════════════════════════════
+#  المسارات — أين نحفظ الـ DB والـ Checkpoint؟
+# ══════════════════════════════════════════════════════</span>
+<span class="ln">19</span> BASE_DIR = os.path.<span class="fn">dirname</span>(os.path.<span class="fn">abspath</span>(__file__))
+<span class="ln">20</span> <span class="cm"># ↑ __file__ = absolute path to this .py file.
+    #   abspath() resolves any relative parts → dirname() extracts just the folder.
+    #   This guarantees paths are correct regardless of where you run python from</span>
+<span class="ln">21</span> DB_PATH = os.path.<span class="fn">join</span>(BASE_DIR, <span class="st">"ecommerce_analytics.db"</span>)
+<span class="ln">22</span> <span class="cm"># ↑ Full path to the SQLite database file.
+    #   sqlite3.connect() creates it automatically on first use if it doesn't exist yet</span>
+<span class="ln">23</span> CHECKPOINT_PATH = os.path.<span class="fn">join</span>(BASE_DIR, <span class="st">"spark_checkpoint_sqlite"</span>).<span class="fn">replace</span>(<span class="st">"\\"</span>, <span class="st">"/"</span>)
+<span class="ln">24</span> <span class="cm"># ↑ Checkpoint directory — Spark writes the stream's progress (which Kafka offsets were processed) here.
+    #   If the program crashes and restarts, Spark reads this folder and continues from where it stopped.
+    #   Without this, the stream would restart from scratch and reprocess all data</span>
+<span class="ln">25</span>
+<span class="cm"># ══════════════════════════════════════════════════════
+#  إنشاء جدول SQLite (لو مش موجود)
+# ══════════════════════════════════════════════════════</span>
+<span class="ln">26</span> CREATE_TABLE_SQL = <span class="st">"""
+<span class="ln">27</span> CREATE TABLE IF NOT EXISTS product_metrics (  -- لو الجدول موجود مش بيعمل حاجة
+<span class="ln">28</span>     window_start TEXT,          -- بداية الـ time window (دقيقة)
+<span class="ln">29</span>     window_end   TEXT,          -- نهاية الـ time window
+<span class="ln">30</span>     product      TEXT,          -- اسم المنتج
+<span class="ln">31</span>     views        INTEGER,       -- عدد مرات العرض
+<span class="ln">32</span>     cart_adds    INTEGER,       -- عدد الإضافات للعربية
+<span class="ln">33</span>     purchases    INTEGER,       -- عدد عمليات الشراء
+<span class="ln">34</span>     abandoned_carts      INTEGER,  -- عربيات اتضافت بس مشترتش
+<span class="ln">35</span>     conversion_rate_pct  REAL,     -- نسبة التحويل (purchases/views)
+<span class="ln">36</span>     total_revenue        REAL,     -- إجمالي الإيرادات
+<span class="ln">37</span>     pipeline_stage TEXT,        -- مرحلة الـ pipeline
+<span class="ln">38</span>     processed_at   TEXT,        -- وقت المعالجة
+<span class="ln">39</span>     source_system  TEXT,        -- من أين جت البيانات
+<span class="ln">40</span>     PRIMARY KEY (window_start, product)  -- ← مش ممكن نفس المنتج يتكرر في نفس الدقيقة
+<span class="ln">41</span> )"""</span>
+<span class="ln">42</span>
+<span class="ln">43</span> <span class="kw">with</span> sqlite3.<span class="fn">connect</span>(DB_PATH) <span class="kw">as</span> conn:   <span class="cm"># ← Opens a connection to the SQLite file. If the file doesn't exist yet, SQLite creates it.
+    #   The "with" block auto-commits and closes the connection when done</span>
+<span class="ln">44</span>     conn.<span class="fn">execute</span>(CREATE_TABLE_SQL)         <span class="cm"># ← Runs the CREATE TABLE IF NOT EXISTS SQL.
+    #   "IF NOT EXISTS" makes this safe to run on every startup — it's a no-op if the table already exists</span>
+<span class="ln">45</span>
+<span class="cm"># ══════════════════════════════════════════════════════
+#  تحديد الـ Kafka Package المناسب لإصدار Spark
+# ══════════════════════════════════════════════════════</span>
+<span class="ln">46</span> scala_ver = <span class="st">"2.13"</span> <span class="kw">if</span> pyspark.__version__.<span class="fn">startswith</span>(<span class="st">"4."</span>) <span class="kw">else</span> <span class="st">"2.12"</span>
+<span class="ln">47</span> <span class="cm"># ↑ The Kafka connector JAR name includes the Scala version it was compiled with.
+    #   Spark 4+ was compiled with Scala 2.13 → package name contains "_2.13"
+    #   Spark 3.x was compiled with Scala 2.12 → package name contains "_2.12"
+    #   Using the wrong version causes a "class not found" error at startup</span>
+<span class="ln">48</span> kafka_pkg = <span class="fn">f</span><span class="st">"org.apache.spark:spark-sql-kafka-0-10_{scala_ver}:{pyspark.__version__}"</span>
+<span class="ln">49</span> <span class="cm"># ↑ Maven coordinates = "groupId:artifactId:version" — uniquely identifies a JAR on Maven Central.
+    #   Example result: "org.apache.spark:spark-sql-kafka-0-10_2.13:3.5.1"
+    #   Spark downloads this JAR automatically on first run and caches it locally</span>
+<span class="ln">50</span>
+<span class="cm"># ══════════════════════════════════════════════════════
+#  إنشاء SparkSession (نقطة دخول كل عمليات Spark)
+# ══════════════════════════════════════════════════════</span>
+<span class="ln">51</span> spark = (
+<span class="ln">52</span>     SparkSession.builder
+<span class="ln">53</span>     .<span class="fn">appName</span>(<span class="st">"EcommerceRealTimeSQLite"</span>)         <span class="cm"># ← The name shown in the Spark Web UI (localhost:4040) — helps identify this job</span>
+<span class="ln">54</span>     .<span class="fn">config</span>(<span class="st">"spark.driver.host"</span>, <span class="st">"127.0.0.1"</span>)         <span class="cm"># ← On Windows, Spark's hostname resolution can fail and throw "Unresolvable address" errors.
+    #   Setting driver.host to 127.0.0.1 bypasses DNS and forces localhost</span>
+<span class="ln">55</span>     .<span class="fn">config</span>(<span class="st">"spark.driver.bindAddress"</span>, <span class="st">"127.0.0.1"</span>)   <span class="cm"># ← bindAddress controls which network interface Spark listens on.
+    #   127.0.0.1 = only accept connections from the local machine (safe for development)</span>
+<span class="ln">56</span>     .<span class="fn">config</span>(<span class="st">"spark.driver.memory"</span>, <span class="st">"512m"</span>)             <span class="cm"># ← Limits the Driver process RAM to 512 MB.
+    #   The Driver is the coordinator (not the worker) — 512m is enough for small local jobs.
+    #   On a production cluster you'd set this to 2g or more</span>
+<span class="ln">57</span>     .<span class="fn">config</span>(<span class="st">"spark.jars.packages"</span>, kafka_pkg)           <span class="cm"># ← Tells Spark to download the kafka_pkg JAR from Maven Central before starting.
+    #   This is the bridge between Spark Structured Streaming and Kafka.
+    #   Without it, .format("kafka") throws "Failed to find data source: kafka"</span>
+<span class="ln">58</span>     .<span class="fn">config</span>(<span class="st">"spark.sql.shuffle.partitions"</span>, <span class="st">"2"</span>)        <span class="cm"># ← After a groupBy (Wide Transformation), Spark creates 200 partitions by default.
+    #   On a single local machine, 200 tiny partitions = 200 near-empty tasks = huge overhead.
+    #   Setting it to 2 matches our available CPU cores and dramatically speeds things up</span>
+<span class="ln">59</span>     .<span class="fn">getOrCreate</span>()   <span class="cm"># ← getOrCreate() is idempotent: if a SparkSession already exists in this process it returns it;
+    #   otherwise it builds a new one with all the configs above.
+    #   This prevents "Cannot call methods on a stopped SparkContext" errors</span>
+<span class="ln">60</span> )
+<span class="ln">61</span>
+<span class="cm"># ══════════════════════════════════════════════════════
+#  تعريف الـ Schema — بيخبر Spark شكل الـ JSON الجاي
+# ══════════════════════════════════════════════════════</span>
+<span class="ln">62</span> schema = <span class="fn">StructType</span>([
+<span class="ln">63</span> <span class="cm"># Spark لازم يعرف الـ Schema مسبقاً في الـ Streaming — مش بيقدر يستنتجه زي الـ Batch</span>
+<span class="ln">64</span>     <span class="fn">StructField</span>(<span class="st">"user_id"</span>,        StringType(), <span class="nb">True</span>),  <span class="cm"># ← True = this field is nullable (can be null/None); False = required.
+    #   We use True for all fields because the CSV data is messy and may have missing values</span>
+<span class="ln">65</span>     <span class="fn">StructField</span>(<span class="st">"event_type"</span>,     StringType(), <span class="nb">True</span>),  <span class="cm"># ← One of: view, add_to_cart, purchase, remove_from_cart — normalized by the Producer</span>
+<span class="ln">66</span>     <span class="fn">StructField</span>(<span class="st">"product"</span>,        StringType(), <span class="nb">True</span>),  <span class="cm"># ← Human-readable product name built above from brand + product_id</span>
+<span class="ln">67</span>     <span class="fn">StructField</span>(<span class="st">"product_name"</span>,   StringType(), <span class="nb">True</span>),  <span class="cm"># ← Fallback product name — used by coalesce() if "product" column is null</span>
+<span class="ln">68</span>     <span class="fn">StructField</span>(<span class="st">"item"</span>,           StringType(), <span class="nb">True</span>),  <span class="cm"># ← Third fallback for product name — coalesce() tries product → product_name → item</span>
+<span class="ln">69</span>     <span class="fn">StructField</span>(<span class="st">"category"</span>,       StringType(), <span class="nb">True</span>),  <span class="cm"># ← Product category — either the code (readable) or category_id (numeric fallback)</span>
+<span class="ln">70</span>     <span class="fn">StructField</span>(<span class="st">"price"</span>,          DoubleType(), <span class="nb">True</span>),  <span class="cm"># ← Double (64-bit float) for prices like 1.5, 299.99.
+    #   Nullable (True) because some rows have null price (filtered by NiFi's WHERE price > 0)</span>
+<span class="ln">71</span>     <span class="fn">StructField</span>(<span class="st">"timestamp"</span>,      StringType(), <span class="nb">True</span>),  <span class="cm"># ← Kafka sends the timestamp as a string; we read it as StringType here
+    #   and cast it to TimestampType later with .cast() so we can use window() on it</span>
+<span class="ln">72</span>     <span class="fn">StructField</span>(<span class="st">"pipeline_stage"</span>, StringType(), <span class="nb">True</span>),  <span class="cm"># ← Metadata injected by NiFi's UpdateAttribute processor — value is always "cleaned".
+    #   Tells us this record passed through the NiFi ETL pipeline</span>
+<span class="ln">73</span>     <span class="fn">StructField</span>(<span class="st">"processed_at"</span>,   StringType(), <span class="nb">True</span>),  <span class="cm"># ← Timestamp of when NiFi processed this record — set by UpdateAttribute.
+    #   Useful for measuring end-to-end pipeline latency</span>
+<span class="ln">74</span>     <span class="fn">StructField</span>(<span class="st">"source_system"</span>,  StringType(), <span class="nb">True</span>)   <span class="cm"># ← Metadata tag set by NiFi — identifies the system that produced this record.
+    #   Useful for debugging and data lineage tracking</span>
+<span class="ln">75</span> ])
+<span class="ln">76</span>
+<span class="cm"># ══════════════════════════════════════════════════════
+#  الاتصال بـ Kafka وقراءة الـ Stream
+# ══════════════════════════════════════════════════════</span>
+<span class="ln">77</span> raw_stream = (
+<span class="ln">78</span>     spark.<span class="fn">readStream</span>          <span class="cm"># ← Unlike spark.read (batch — reads once and finishes),
+    #   readStream creates a continuous streaming source that never stops.
+    #   It polls Kafka every trigger interval for new messages</span>
+<span class="ln">79</span>     .<span class="fn">format</span>(<span class="st">"kafka"</span>)           <span class="cm"># ← Tells Spark to use the Kafka connector (the JAR we loaded via jars.packages).
+    #   Other options: "socket", "file", "delta", etc.</span>
+<span class="ln">80</span>     .<span class="fn">option</span>(<span class="st">"kafka.bootstrap.servers"</span>, <span class="st">"localhost:9092"</span>)  <span class="cm"># ← The Kafka Broker address Spark connects to for all Kafka communication.
+    #   Must match the bootstrap_servers used in the Producer</span>
+<span class="ln">81</span>     .<span class="fn">option</span>(<span class="st">"subscribe"</span>, <span class="st">"cleaned_ecommerce_events"</span>)       <span class="cm"># ← Subscribes to the "cleaned_ecommerce_events" topic — the output of NiFi.
+    #   Only events that passed NiFi's WHERE price > 0 filter exist in this topic</span>
+<span class="ln">82</span>     .<span class="fn">option</span>(<span class="st">"startingOffsets"</span>, <span class="st">"latest"</span>)   <span class="cm"># ← "latest" = Spark only processes messages that arrive after it starts.
+    #   Unlike NiFi (earliest), Spark doesn't need to reprocess historical data.
+    #   "earliest" would cause Spark to process the entire backlog on every restart</span>
+<span class="ln">83</span>     .<span class="fn">option</span>(<span class="st">"failOnDataLoss"</span>, <span class="st">"false"</span>)    <span class="cm"># ← If Kafka deletes old messages (log compaction or retention expiry),
+    #   Spark will NOT crash — it logs a warning and continues from the next available offset.
+    #   With true (the default), the stream would stop entirely on any missing offset.</span>
+<span class="ln">84</span>     .<span class="fn">option</span>(<span class="st">"maxOffsetsPerTrigger"</span>, <span class="nm">5000</span>) <span class="cm"># ← Limits how many Kafka messages are read per trigger interval.
+    #   Without this limit, if the stream falls behind, one trigger might try to process
+    #   millions of messages at once and exhaust memory. 5000 messages × 15 seconds = manageable batch size.</span>
+<span class="ln">85</span>     .<span class="fn">load</span>()  <span class="cm"># ← Establishes the Kafka connection and returns a streaming DataFrame with these columns:
+    #   key (bytes), value (bytes), topic (string), partition (int), offset (long),
+    #   timestamp (timestamp). The actual event JSON is inside "value" — decoded in the next step.</span>
+<span class="ln">86</span> )
+<span class="cm"># ══════════════════════════════════════════════════════
+#  Parse the JSON and build the events DataFrame
+# ══════════════════════════════════════════════════════</span>
+<span class="ln">87</span> events = (
+<span class="ln">88</span>     raw_stream
+<span class="ln">89</span>     .<span class="fn">select</span>(<span class="fn">from_json</span>(<span class="fn">col</span>(<span class="st">"value"</span>).<span class="fn">cast</span>(<span class="st">"string"</span>), schema).<span class="fn">alias</span>(<span class="st">"data"</span>))
+<span class="ln">90</span>     <span class="cm"># ↑ Kafka delivers the message payload as raw bytes.
+    #   .cast("string") converts bytes → UTF-8 string (the JSON text).
+    #   from_json() parses that JSON string into a Spark struct using our schema,
+    #   and .alias("data") names the resulting struct column "data".</span>
+<span class="ln">91</span>     .<span class="fn">select</span>(<span class="st">"data.*"</span>)
+<span class="ln">92</span>     <span class="cm"># ↑ Narrow Transformation — no Shuffle, no data movement between partitions.
+    #   "data.*" flattens the struct: data.user_id → user_id, data.product → product, etc.
+    #   Each partition processes its own rows independently.</span>
+<span class="ln">93</span>     .<span class="fn">withColumn</span>(<span class="st">"product"</span>, <span class="fn">coalesce</span>(<span class="fn">col</span>(<span class="st">"product"</span>), <span class="fn">col</span>(<span class="st">"product_name"</span>), <span class="fn">col</span>(<span class="st">"item"</span>)))
+<span class="ln">94</span>     <span class="cm"># ↑ coalesce() returns the first non-null value from a list of columns.
+    #   Fallback chain: product → product_name → item.
+    #   Different data sources use different column names for the same concept;
+    #   this ensures we always have a usable product identifier regardless of source.</span>
+<span class="ln">95</span>     .<span class="fn">withColumn</span>(<span class="st">"event_time"</span>, <span class="fn">col</span>(<span class="st">"timestamp"</span>).<span class="fn">cast</span>(TimestampType()))
+<span class="ln">96</span>     <span class="cm"># ↑ Narrow Transformation — no Shuffle.
+    #   Converts the timestamp column from String → TimestampType.
+    #   TimestampType is required for the time window groupBy in the next step —
+    #   Spark cannot create time buckets from a plain string.</span>
+<span class="ln">97</span> )</pre>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">❓ أسئلة متوقعة</div>
+      <div class="qa-list">
+        <div class="qa-item">
+          <div class="qa-q">ليه <code>spark.sql.shuffle.partitions = 2</code>؟</div>
+          <div class="qa-a">الـ default في Spark هو 200 partitions بعد أي Wide Transformation زي groupBy. على machine واحدة محلياً، 200 partition معناها Spark هيعمل 200 task صغيرة جداً معظمها فاضية — بياكل وقت ومش مفيد. قلناله 2 بس علشان يتفق مع حجم الـ machine.</div>
+        </div>
+        <div class="qa-item">
+          <div class="qa-q">ليه محتاجين نعرف Schema قبل ما نقرأ؟</div>
+          <div class="qa-a">Spark Streaming مش بيقدر يخمن الـ schema تلقائياً. لو ما قلناهوش الـ schema، هيعامل كل حاجة كـ String ومش هيعرف إن price رقم أو إن timestamp وقت. الـ schema بيخلي Spark يتعامل مع كل field صح.</div>
+        </div>
+        <div class="qa-item">
+          <div class="qa-q">إيه الفرق بين <code>read</code> و<code>readStream</code>؟</div>
+          <div class="qa-a">read بياخد data مرة واحدة وخلص. readStream بيفضل يستنى ويقرأ كل ما جت messages جديدة — مش بيوقف أبداً. ده اللي بيخلي الـ pipeline real-time.</div>
+        </div>
+        <div class="qa-item">
+          <div class="qa-q">ليه <code>startingOffsets: latest</code> هنا مش earliest زي NiFi؟</div>
+          <div class="qa-a">Spark هو المحلل real-time — مش محتاج يرجع للبيانات القديمة. NiFi هو اللي عمل ETL على كل البيانات من الأول. Spark بيهتم بالجديد بس علشان يديك results فورية.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">🗣️ ممكن تقول في المناقشة</div>
+      <div class="speech-block">
+        <p>أنا مسؤول عن الجزء الأول من Spark — الـ setup وقراءة البيانات. في الـ SparkSession عملنا shuffle.partitions=2 علشان على machine محلية الـ default 200 كتير جداً وبيبطئ الموضوع. بعدين عرّفنا Schema — Spark Streaming محتاج يعرف شكل البيانات مسبقاً مش بيخمن. بعدين readStream من Kafka من cleaned_ecommerce_events بـ startingOffsets: latest علشان Spark بيهتم بالجديد بس. الـ message بتيجي من Kafka كـ bytes، بنحولها لـ string وبعدين لـ JSON بـ from_json. ودي Narrow Transformations — كل partition بتشتغل لوحدها بدون Shuffle.</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ==================== MEMBER 6 ==================== -->
+<div class="member-card">
+  <div class="member-header">
+    <div class="member-num" style="background:#06b6d4">6</div>
+    <div class="member-title">
+      <h2>Spark — Aggregation + Watermark + Write to SQLite</h2>
+      <p><code style="font-size:13px">spark_streamingtodata.py</code> — سطر 83 لسطر 150</p>
+    </div>
+  </div>
+  <div class="member-body">
+
+    <div class="section">
+      <div class="section-label">📚 من منين تذاكر</div>
+      <div class="study-block">
+        <div class="study-row">
+          <span class="study-label">سطر 85</span>
+          <span class="study-value">الـ Watermark وليه ضروري في الـ Streaming</span>
+        </div>
+        <div class="study-row">
+          <span class="study-label" style="direction:ltr;display:inline-block">سطر 86 → 95</span>
+          <span class="study-value">الـ groupBy + window — الـ Wide Transformation الوحيدة في الكود</span>
+        </div>
+        <div class="study-row">
+          <span class="study-label" style="direction:ltr;display:inline-block">سطر 96 → 97</span>
+          <span class="study-value">حساب abandoned_carts وconversion_rate_pct</span>
+        </div>
+        <div class="study-row">
+          <span class="study-label" style="direction:ltr;display:inline-block">سطر 114 → 139</span>
+          <span class="study-value">دالة save_to_sql وكتابة SQLite وسبب INSERT OR REPLACE</span>
+        </div>
+        <div class="study-row">
+          <span class="study-label" style="direction:ltr;display:inline-block">سطر 141 → 150</span>
+          <span class="study-value">الـ writeStream configuration — outputMode وtrigger وawaitTermination</span>
+        </div>
+      </div>
+      <div class="code-block" style="margin-top:12px">
+        <div class="code-header">
+          <span class="file-name">spark_streamingtodata.py</span>
+          <span class="line-range">سطر 83 — 150</span>
+        </div>
+        <pre><span class="cm"># ══════════════════════════════════════════════════════
+#  Aggregation — compute per-minute metrics for each product
+# ══════════════════════════════════════════════════════</span>
+<span class="ln">98</span>  metrics_df = (
+<span class="ln">99</span>      events
+<span class="ln">100</span>     .<span class="fn">withWatermark</span>(<span class="st">"event_time"</span>, <span class="st">"1 minute"</span>)
+<span class="ln">101</span>     <span class="cm"># ↑ Tells Spark: "tolerate up to 1 minute of late-arriving data."
+    #   If an event arrives more than 1 minute after its event_time, it is dropped.
+    #   Without a Watermark, Spark holds every open window in memory forever,
+    #   waiting for stragglers that may never come — this causes unbounded memory growth
+    #   and the stream eventually crashes with OutOfMemoryError.</span>
+<span class="ln">102</span>     .<span class="fn">groupBy</span>(
+<span class="ln">103</span>         <span class="fn">window</span>(<span class="fn">col</span>(<span class="st">"event_time"</span>), <span class="st">"1 minute"</span>),
+<span class="ln">104</span>         <span class="cm"># ↑ This is the ONLY Wide Transformation in the entire codebase — it triggers a Shuffle.
+        #   Spark must move all events for the same (product, minute) bucket to the same partition,
+        #   regardless of which Kafka partition they arrived on.
+        #   window("1 minute") groups all events with event_time between 10:00 and 10:01
+        #   into one bucket, 10:01→10:02 into another, and so on.</span>
+<span class="ln">105</span>         <span class="fn">col</span>(<span class="st">"product"</span>)   <span class="cm"># ← Secondary grouping key: each product gets its own row per minute bucket.
+        #   Result shape: one row per (time_window × product) combination.</span>
+<span class="ln">106</span>     )
+<span class="ln">107</span>     .<span class="fn">agg</span>(
+<span class="ln">108</span>         <span class="cm"># count(when(condition, True)) = "count only rows where condition is true, ignore all others"
+        #   when(condition, True) returns True when matched, null when not.
+        #   count() skips nulls — so it only counts the matched rows.
+        #   This pattern is how you do conditional counting inside a single agg() call.</span>
+<span class="ln">109</span>         <span class="fn">count</span>(<span class="fn">when</span>(<span class="fn">col</span>(<span class="st">"event_type"</span>) == <span class="st">"view"</span>,        <span class="nb">True</span>)).<span class="fn">alias</span>(<span class="st">"views"</span>),
+<span class="ln">110</span>         <span class="cm"># ↑ Counts only events where event_type == "view".
+        #   All other event types (add_to_cart, purchase) are excluded from this count.</span>
+<span class="ln">111</span>         <span class="fn">count</span>(<span class="fn">when</span>(<span class="fn">col</span>(<span class="st">"event_type"</span>) == <span class="st">"add_to_cart"</span>, <span class="nb">True</span>)).<span class="fn">alias</span>(<span class="st">"cart_adds"</span>),
+<span class="ln">112</span>         <span class="cm"># ↑ Counts only "add_to_cart" events in this product's time window.</span>
+<span class="ln">113</span>         <span class="fn">count</span>(<span class="fn">when</span>(<span class="fn">col</span>(<span class="st">"event_type"</span>) == <span class="st">"purchase"</span>,    <span class="nb">True</span>)).<span class="fn">alias</span>(<span class="st">"purchases"</span>),
+<span class="ln">114</span>         <span class="cm"># ↑ Counts only "purchase" events in this product's time window.</span>
+<span class="ln">115</span>         <span class="fn">_sum</span>(<span class="fn">when</span>(<span class="fn">col</span>(<span class="st">"event_type"</span>) == <span class="st">"purchase"</span>,    <span class="fn">col</span>(<span class="st">"price"</span>))).<span class="fn">alias</span>(<span class="st">"total_revenue"</span>),
+<span class="ln">116</span>         <span class="cm"># ↑ Sums the "price" column only for purchase events.
+        #   when(condition, col("price")) returns the price when it's a purchase, null otherwise.
+        #   _sum() ignores nulls — so only purchase prices are added. Views and cart_adds contribute 0.</span>
+<span class="ln">117</span>         <span class="fn">first</span>(<span class="fn">col</span>(<span class="st">"pipeline_stage"</span>)).<span class="fn">alias</span>(<span class="st">"pipeline_stage"</span>),   <span class="cm"># ← All rows in a group share the same NiFi metadata value.
+        #   first() picks one representative value — avoids duplicating metadata columns in the agg.</span>
+<span class="ln">118</span>         <span class="fn">first</span>(<span class="fn">col</span>(<span class="st">"processed_at"</span>)).<span class="fn">alias</span>(<span class="st">"processed_at"</span>),
+<span class="ln">119</span>         <span class="fn">first</span>(<span class="fn">col</span>(<span class="st">"source_system"</span>)).<span class="fn">alias</span>(<span class="st">"source_system"</span>)
+<span class="ln">120</span>     )
+<span class="ln">121</span>     .<span class="fn">withColumn</span>(
+<span class="ln">122</span>         <span class="st">"abandoned_carts"</span>,
+<span class="ln">123</span>         <span class="fn">expr</span>(<span class="st">"GREATEST(cart_adds - purchases, 0)"</span>)
+<span class="ln">124</span>         <span class="cm"># ↑ Abandoned carts = items added to cart but never purchased.
+        #   Naive formula: cart_adds - purchases. But this can go negative in edge cases
+        #   where Spark reprocesses a window and the counts arrive in different order.
+        #   GREATEST(value, 0) clamps the result: if subtraction is negative, use 0 instead.
+        #   Example: cart_adds=5, purchases=3 → GREATEST(2, 0) = 2 abandoned
+        #   Example: cart_adds=2, purchases=2 → GREATEST(0, 0) = 0 (not -0)
+        #   GREATEST() has no direct Python API in Spark, so expr() with inline SQL is used.</span>
+<span class="ln">125</span>     )
+<span class="ln">126</span>     .<span class="fn">withColumn</span>(
+<span class="ln">127</span>         <span class="st">"conversion_rate_pct"</span>,
+<span class="ln">128</span>         <span class="fn">when</span>(<span class="fn">col</span>(<span class="st">"views"</span>) &gt; <span class="nm">0</span>,
+<span class="ln">129</span>             (<span class="fn">col</span>(<span class="st">"purchases"</span>) / <span class="fn">col</span>(<span class="st">"views"</span>)) * <span class="nm">100</span>
+<span class="ln">130</span>         ).<span class="fn">otherwise</span>(<span class="nm">0.0</span>)
+<span class="ln">131</span>         <span class="cm"># ↑ when(col("views") > 0, ...) guards against division-by-zero.
+        #   If views == 0 (e.g. a product only appeared in the feed with no clicks),
+        #   dividing purchases/views would cause a ZeroDivisionError or return null.
+        #   .otherwise(0.0) returns 0.0% conversion rate when there are no views.
+        #   Formula: (purchases / views) × 100 → e.g. 3 purchases / 50 views × 100 = 6.0%</span>
+<span class="ln">132</span>     )
+<span class="ln">133</span>     .<span class="fn">select</span>(
+<span class="ln">134</span>         <span class="fn">col</span>(<span class="st">"window.start"</span>).<span class="fn">cast</span>(<span class="st">"string"</span>).<span class="fn">alias</span>(<span class="st">"window_start"</span>),
+<span class="ln">135</span>         <span class="cm"># ↑ After groupBy(window(...)), Spark creates a struct column "window" with two sub-fields:
+        #   window.start (the bucket's start time) and window.end (the bucket's end time).
+        #   .cast("string") converts the Timestamp to a plain text like "2026-01-01 10:00:00"
+        #   because SQLite stores everything as TEXT — it has no native Timestamp type.</span>
+<span class="ln">136</span>         <span class="fn">col</span>(<span class="st">"window.end"</span>).<span class="fn">cast</span>(<span class="st">"string"</span>).<span class="fn">alias</span>(<span class="st">"window_end"</span>),
+<span class="ln">137</span>         <span class="st">"product"</span>, <span class="st">"views"</span>, <span class="st">"cart_adds"</span>, <span class="st">"purchases"</span>,        <span class="cm"># ← Raw event counts computed in agg() above</span>
+<span class="ln">138</span>         <span class="st">"abandoned_carts"</span>, <span class="st">"conversion_rate_pct"</span>, <span class="st">"total_revenue"</span>,  <span class="cm"># ← Derived metrics computed in withColumn() above</span>
+<span class="ln">139</span>         <span class="st">"pipeline_stage"</span>, <span class="st">"processed_at"</span>, <span class="st">"source_system"</span>     <span class="cm"># ← NiFi metadata columns: passed through unchanged</span>
+<span class="ln">140</span>     )
+<span class="ln">141</span> )
+<span class="ln">142</span>
+<span class="cm"># ══════════════════════════════════════════════════════
+#  Write function — called by Spark on every trigger batch
+# ══════════════════════════════════════════════════════</span>
+<span class="ln">143</span> <span class="kw">def</span> <span class="fn">save_to_sql</span>(batch_df, batch_id):
+<span class="ln">144</span>     <span class="cm"># ↑ Spark calls this function automatically on every trigger interval (every 15 seconds).
+    #   batch_df: a regular (non-streaming) DataFrame containing all rows computed in this trigger.
+    #   batch_id: a monotonically increasing integer (0, 1, 2, ...) — identifies which trigger this is.
+    #   Inside foreachBatch, batch_df behaves like a normal batch DataFrame, so .collect() works here.</span>
+<span class="ln">145</span>     rows = batch_df.<span class="fn">collect</span>()   <span class="cm"># ← Action: pulls all rows from all Spark partitions to the Driver process.
+    #   This is where the distributed data becomes a plain Python list of Row objects.
+    #   For a 15-second micro-batch on a local machine, this list is small and safe to collect.</span>
+<span class="ln">146</span>     <span class="kw">if not</span> rows:
+<span class="ln">147</span>         <span class="kw">return</span>              <span class="cm"># ← If no new events arrived in this 15-second window, skip writing.
+    #   This happens during quiet periods. Early return avoids opening a DB connection for nothing.</span>
+<span class="ln">148</span>     <span class="kw">with</span> sqlite3.<span class="fn">connect</span>(DB_PATH) <span class="kw">as</span> conn:   <span class="cm"># ← Opens the SQLite file. The "with" block auto-commits on success
+    #   and auto-rolls back on exception, so the DB is never left in a partial write state.</span>
+<span class="ln">149</span>         conn.<span class="fn">executemany</span>(
+<span class="ln">150</span>             <span class="st">"""INSERT OR REPLACE INTO product_metrics
+<span class="ln">151</span>                (window_start, window_end, product, views, cart_adds,
+<span class="ln">152</span>                 purchases, abandoned_carts, conversion_rate_pct,
+<span class="ln">153</span>                 total_revenue, pipeline_stage, processed_at, source_system)
+<span class="ln">154</span>                VALUES (?,?,?,?,?,?,?,?,?,?,?,?)"""</span>,
+<span class="ln">155</span>             <span class="cm"># ↑ INSERT OR REPLACE: if a row with the same PRIMARY KEY (window_start, product) already exists,
+            #   it is fully replaced with the new values. If no row with that key exists, a new row is inserted.
+            #   This handles Spark reprocessing the same window on restart — no duplicates, just updates.
+            #   "?" are parameterized placeholders: sqlite3 substitutes the actual values safely.
+            #   This prevents SQL injection and is faster than string formatting the values inline.</span>
+<span class="ln">156</span>             [(r.window_start, r.window_end, r.product, r.views,
+<span class="ln">157</span>               r.cart_adds, r.purchases, r.abandoned_carts,
+<span class="ln">158</span>               r.conversion_rate_pct, r.total_revenue,
+<span class="ln">159</span>               r.pipeline_stage, r.processed_at, r.source_system)
+<span class="ln">160</span>              <span class="kw">for</span> r <span class="kw">in</span> rows]   <span class="cm"># ← List comprehension: converts each Spark Row object into a plain Python tuple.
+            #   Spark Row objects support attribute access (r.product) but sqlite3 needs plain tuples.</span>
+<span class="ln">161</span>         )
+<span class="ln">162</span>         <span class="cm"># ↑ executemany() sends all rows to SQLite in a single database operation.
+        #   This is significantly faster than calling execute() in a loop, because SQLite
+        #   only needs to acquire the write lock once, parse the statement once, and flush once.</span>
+<span class="ln">163</span>
+<span class="cm"># ══════════════════════════════════════════════════════
+#  Start the stream — write to SQLite every 15 seconds
+# ══════════════════════════════════════════════════════</span>
+<span class="ln">164</span> query = (
+<span class="ln">165</span>     metrics_df
+<span class="ln">166</span>     .<span class="fn">writeStream</span>                           <span class="cm"># ← Unlike .write (runs once and finishes), writeStream runs forever.
+    #   It keeps polling Kafka and re-executing the entire pipeline on every trigger.</span>
+<span class="ln">167</span>     .<span class="fn">outputMode</span>(<span class="st">"update"</span>)                   <span class="cm"># ← "update" mode: only emit rows that changed in this trigger.
+    #   "complete" would re-emit ALL rows every trigger — too expensive for SQLite.
+    #   "update" works here because we use INSERT OR REPLACE — only changed rows are written.</span>
+<span class="ln">168</span>     .<span class="fn">foreachBatch</span>(save_to_sql)              <span class="cm"># ← Calls our save_to_sql() function on every trigger batch.
+    #   foreachBatch gives us full Python control over the write operation,
+    #   which is necessary because SQLite is not a natively supported Spark output format.</span>
+<span class="ln">169</span>     .<span class="fn">trigger</span>(processingTime=<span class="st">"15 seconds"</span>)  <span class="cm"># ← Runs the pipeline every 15 seconds (micro-batch mode).
+    #   Not one event at a time — Spark collects 15 seconds worth of events, then processes them all.
+    #   This batching is essential: SQLite cannot handle one write per event at streaming speed.</span>
+<span class="ln">170</span>     .<span class="fn">option</span>(<span class="st">"checkpointLocation"</span>, CHECKPOINT_PATH)
+<span class="ln">171</span>     <span class="cm"># ↑ Spark writes its progress (last processed Kafka offset) to this folder after every trigger.
+    #   If the program crashes and restarts, Spark reads the checkpoint and resumes from where it stopped.
+    #   Without a checkpoint, every restart would re-read from startingOffsets="latest" and lose history.</span>
+<span class="ln">172</span>     .<span class="fn">start</span>()   <span class="cm"># ← Launches the streaming query asynchronously in a background thread.
+    #   .start() returns immediately — it does NOT block. The query runs in the background.
+    #   This is why awaitTermination() is needed below, otherwise the program would exit instantly.</span>
+<span class="ln">173</span> )
+<span class="ln">174</span>
+<span class="ln">175</span> <span class="kw">print</span>(<span class="st">"✅ Streaming query started — writing to SQLite every 15 seconds"</span>)
+<span class="ln">176</span> query.<span class="fn">awaitTermination</span>()
+<span class="ln">177</span> <span class="cm"># ↑ Blocks the main thread indefinitely, keeping the program alive.
+#   Without this call, Python's main thread reaches the end of the script and exits.
+#   When main exits, the JVM (Spark) shuts down with it, killing the background streaming thread.
+#   awaitTermination() ensures the stream runs until manually stopped (Ctrl+C) or an error occurs.</span></pre>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">❓ أسئلة متوقعة</div>
+      <div class="qa-list">
+        <div class="qa-item">
+          <div class="qa-q">إيه معنى Watermark وليه محتاجينه؟</div>
+          <div class="qa-a">في الـ Streaming، events ممكن توصل متأخرة — user عمل purchase الساعة 10:00 بس الـ message وصلت Spark الساعة 10:03. الـ Watermark بيقول لـ Spark: لو جاء event متأخر بأكتر من دقيقة، اتجاهله. من غير Watermark، Spark هيفضل في memory ينتظر لأجل مش معلوم ويملى الـ RAM.</div>
+        </div>
+        <div class="qa-item">
+          <div class="qa-q">ليه <code>groupBy</code> ده Wide Transformation؟</div>
+          <div class="qa-a">لأن Spark محتاج يجمع كل الـ events اللي لنفس المنتج من كل الـ partitions في نفس المكان. تخيل Samsung events موزعة على 3 partitions — مش ممكن تعد الـ purchases بدون ما تجمعهم كلهم مع بعض. ده الـ Shuffle — البيانات بتتنقل بين الـ partitions وده بيعمل Stage جديد في الـ DAG.</div>
+        </div>
+        <div class="qa-item">
+          <div class="qa-q">ليه <code>INSERT OR REPLACE</code> مش INSERT عادي؟</div>
+          <div class="qa-a">الـ Streaming ممكن يعيد معالجة نفس الـ window أكتر من مرة بسبب late data. لو استخدمنا INSERT عادي، هيتعمل row تاني بنفس البيانات. الـ INSERT OR REPLACE مع الـ PRIMARY KEY بيضمن إن نفس الـ window بيتحدث مش بيتكرر.</div>
+        </div>
+        <div class="qa-item">
+          <div class="qa-q">ليه <code>outputMode: update</code> مش complete؟</div>
+          <div class="qa-a">complete بيكتب كل الـ table كل batch — بطيء جداً. update بيكتب بس الـ rows اللي اتغيرت في الـ batch ده — أسرع وأكفأ لأن معظم الـ rows مش بتتغير في كل batch.</div>
+        </div>
+        <div class="qa-item">
+          <div class="qa-q">ليه الـ writeStream بيكتب كل 15 ثانية مش real-time؟</div>
+          <div class="qa-a">لو كتبنا SQLite كل event على حدة، هيبقى في lock contention — SQLite مش بيتعامل مع كتابة كل millisecond. الـ micro-batch بتاعة 15 ثانية بتجمع مثلاً 500 event وتكتبهم في write واحد بدل 500. ده أسرع بكتير وأقل ضغط على الـ disk. كمان الـ aggregation محتاج يتجمع الأول — مش ممكن تعرف الـ views لدقيقة كاملة وانت لسه في نص الدقيقة.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">🗣️ ممكن تقول في المناقشة</div>
+      <div class="speech-block">
+        <p>أنا مسؤول عن الجزء الأهم في Spark — الـ aggregation والكتابة. أول حاجة withWatermark لمدة دقيقة — ده علشان نتعامل مع الـ late data، لو event جه متأخر بأكتر من دقيقة نتجاهله. تاني حاجة groupBy(window, product) — ده Wide Transformation والوحيد في الكود كله اللي بيعمل Shuffle، لأن Spark محتاج يجمع كل events نفس المنتج من كل الـ partitions. النتيجة كل دقيقة كل منتج عنده views وcart_adds وpurchases وrevenue. بعدين بنحسب abandoned_carts = cart_adds - purchases وconversion_rate = purchases/views × 100. وبنكتب في SQLite بـ INSERT OR REPLACE علشان لو نفس الـ window اتعمل تاني يتحدث مش يتكرر.</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ==================== MEMBER 7 ==================== -->
+<div class="member-card">
+  <div class="member-header">
+    <div class="member-num" style="background:#ec4899">7</div>
+    <div class="member-title">
+      <h2>SQLite Table + Analysis Queries</h2>
+      <p><code style="font-size:13px">analysis.py</code> كل الملف + <code style="font-size:13px">spark_streamingtodata.py</code> سطر 14 لـ 30</p>
+    </div>
+  </div>
+  <div class="member-body">
+
+    <div class="section">
+      <div class="section-label">📚 من منين تذاكر</div>
+      <div class="study-block">
+        <div class="study-row">
+          <span class="study-label">الملف الأول</span>
+          <span class="study-value">الملف <code>spark_streamingtodata.py</code> — سطر 14 لسطر 30 — تعريف جدول product_metrics</span>
+        </div>
+        <div class="study-row">
+          <span class="study-label">الملف التاني</span>
+          <span class="study-value">الملف <code>analysis.py</code> — سطر 1 لسطر 71 — كل الملف</span>
+        </div>
+        <div class="study-row">
+          <span class="study-label" style="direction:ltr;display:inline-block">سطر 7 → 20</span>
+          <span class="study-value">Query 1 — Top Selling Products</span>
+        </div>
+        <div class="study-row">
+          <span class="study-label" style="direction:ltr;display:inline-block">سطر 22 → 35</span>
+          <span class="study-value">Query 2 — Abandoned Carts</span>
+        </div>
+        <div class="study-row">
+          <span class="study-label" style="direction:ltr;display:inline-block">سطر 37 → 69</span>
+          <span class="study-value">Query 3 — LAG Window Function + Trend Analysis</span>
+        </div>
+      </div>
+      <div class="code-block" style="margin-top:12px">
+        <div class="code-header">
+          <span class="file-name">spark_streamingtodata.py</span>
+          <span class="line-range">سطر 14 — 30 &nbsp;|&nbsp; CREATE TABLE</span>
+        </div>
+        <pre><span class="ln">14</span> CREATE_TABLE_SQL = <span class="st">"""
+<span class="ln">15</span> CREATE TABLE IF NOT EXISTS product_metrics (
+<span class="ln">16</span>     window_start  TEXT,
+<span class="ln">17</span>     window_end    TEXT,
+<span class="ln">18</span>     product       TEXT,
+<span class="ln">19</span>     views         INTEGER,
+<span class="ln">20</span>     cart_adds     INTEGER,
+<span class="ln">21</span>     purchases     INTEGER,
+<span class="ln">22</span>     abandoned_carts      INTEGER,
+<span class="ln">23</span>     conversion_rate_pct  REAL,
+<span class="ln">24</span>     total_revenue        REAL,
+<span class="ln">25</span>     pipeline_stage TEXT,
+<span class="ln">26</span>     processed_at   TEXT,
+<span class="ln">27</span>     source_system  TEXT,
+<span class="ln">28</span>     PRIMARY KEY (window_start, product)   -- ← Composite primary key: the same product cannot appear twice in the same minute bucket.
+                                           --   SQLite enforces uniqueness on (window_start, product) together.
+                                           --   This is what makes INSERT OR REPLACE work correctly in save_to_sql.
+<span class="ln">29</span> )"""</span></pre>
+      </div>
+      <div class="code-block" style="margin-top:8px">
+        <div class="code-header">
+          <span class="file-name">analysis.py</span>
+          <span class="line-range">سطر 1 — 71 &nbsp;|&nbsp; كل الملف</span>
+        </div>
+        <pre><span class="cm"># ══════════════════════════════════════════════════════
+#  Imports and path setup
+# ══════════════════════════════════════════════════════</span>
+<span class="ln">1</span>  <span class="kw">import</span> sqlite3   <span class="cm"># ← Python's built-in SQLite library — used to query the product_metrics table
+    #   that Spark's save_to_sql() writes to. No installation needed.</span>
+<span class="ln">2</span>  <span class="kw">import</span> os        <span class="cm"># ← Used to build the database file path dynamically, so the script works
+    #   regardless of which directory it is run from.</span>
+<span class="ln">3</span>
+<span class="ln">4</span>  BASE_DIR = os.path.<span class="fn">dirname</span>(os.path.<span class="fn">abspath</span>(__file__))   <span class="cm"># ← __file__ = absolute path to this analysis.py file.
+    #   abspath() resolves any relative parts → dirname() extracts just the containing folder.
+    #   This guarantees paths work whether you run: "python analysis.py" or "python path/to/analysis.py"</span>
+<span class="ln">5</span>  DB_PATH = os.path.<span class="fn">join</span>(BASE_DIR, <span class="st">"ecommerce_analytics.db"</span>)   <span class="cm"># ← Full path to the same SQLite file that Spark wrote.
+    #   Both spark_streamingtodata.py and analysis.py use the same DB_PATH formula,
+    #   so they always point to the same database file in the same folder.</span>
+<span class="ln">6</span>
+<span class="cm"># ══════════════════════════════════════════════════════
+#  Main function — runs all 3 analysis queries
+# ══════════════════════════════════════════════════════</span>
+<span class="ln">7</span>  <span class="kw">def</span> <span class="fn">analyze</span>():
+<span class="ln">8</span>      <span class="kw">with</span> sqlite3.<span class="fn">connect</span>(DB_PATH) <span class="kw">as</span> conn:   <span class="cm"># ← Opens the SQLite database in read mode.
+        #   The "with" block is a context manager: it auto-closes the connection when done
+        #   and handles cleanup even if an exception occurs inside.</span>
+<span class="ln">9</span>          conn.row_factory = sqlite3.Row
+<span class="ln">10</span>         <span class="cm"># ↑ sqlite3.Row makes each result row behave like a dict AND a tuple simultaneously.
+        #   Without this, results are plain tuples: row[0] = product, row[1] = views, etc.
+        #   With this, you can use named access: row['product'], row['views'] — far more readable.</span>
+<span class="ln">11</span>         cursor = conn.<span class="fn">cursor</span>()   <span class="cm"># ← A cursor is the object that executes SQL statements and holds results.
+        #   One connection can have multiple cursors for running multiple queries independently.</span>
+<span class="ln">12</span>
+<span class="cm">         # ══════════════════════════════════════════
+         # Query 1: Top-selling products by total purchases
+         # ══════════════════════════════════════════</span>
+<span class="ln">13</span>         cursor.<span class="fn">execute</span>(<span class="st">"""
+<span class="ln">14</span>             SELECT product,
+<span class="ln">15</span>                    SUM(purchases)     AS total_purchases,  -- Aggregate all per-minute rows into a lifetime total per product
+<span class="ln">16</span>                    SUM(total_revenue) AS total_revenue      -- Sum all revenue rows; each row is one minute's revenue for that product
+<span class="ln">17</span>             FROM product_metrics
+<span class="ln">18</span>             GROUP BY product          -- Collapse all per-minute rows into a single row per product
+<span class="ln">19</span>             ORDER BY total_purchases DESC  -- Sort descending: highest-selling product appears first
+<span class="ln">20</span>             LIMIT 5                   -- Return only the top 5 products
+<span class="ln">21</span>         """</span>)
+<span class="ln">22</span>         print(<span class="st">"\\n=== TOP SELLING PRODUCTS ==="</span>)
+<span class="ln">23</span>         <span class="kw">for</span> row <span class="kw">in</span> cursor.<span class="fn">fetchall</span>():   <span class="cm"># ← fetchall() returns ALL rows from the last query as a list.
+        #   Iterating the list one row at a time prints one product per line.</span>
+<span class="ln">24</span>             print(<span class="fn">f</span><span class="st">"{row['product']:20s}  purchases={row['total_purchases']}  revenue={row['total_revenue']:.2f}"</span>)
+<span class="ln">25</span>             <span class="cm"># ↑ :20s = left-justify the product name in a 20-character field (aligns output into columns).
+            #   :.2f = format the float with exactly 2 decimal places (e.g. 1234.50 instead of 1234.5).</span>
+<span class="ln">26</span>
+<span class="cm">         # ══════════════════════════════════════════
+         # Query 2: Products with the most abandoned carts
+         # ══════════════════════════════════════════</span>
+<span class="ln">27</span>         cursor.<span class="fn">execute</span>(<span class="st">"""
+<span class="ln">28</span>             SELECT product,
+<span class="ln">29</span>                    SUM(abandoned_carts) AS abandoned   -- Sum abandoned carts across all minutes for each product
+<span class="ln">30</span>             FROM product_metrics
+<span class="ln">31</span>             GROUP BY product
+<span class="ln">32</span>             HAVING abandoned > 0          -- HAVING filters on the aggregated result (after GROUP BY).
+                                             -- WHERE cannot be used here because "abandoned" is an alias
+                                             -- defined in SELECT — it doesn't exist yet when WHERE runs.
+                                             -- HAVING runs after aggregation, so the alias is available.
+<span class="ln">33</span>             ORDER BY abandoned DESC       -- Sort descending: product with most abandoned carts at top
+<span class="ln">34</span>             LIMIT 5
+<span class="ln">35</span>         """</span>)
+<span class="ln">36</span>         print(<span class="st">"\\n=== ABANDONED CARTS ==="</span>)
+<span class="ln">37</span>         <span class="kw">for</span> row <span class="kw">in</span> cursor.<span class="fn">fetchall</span>():
+<span class="ln">38</span>             print(<span class="fn">f</span><span class="st">"{row['product']:20s}  abandoned={row['abandoned']}"</span>)
+<span class="ln">39</span>
+<span class="cm">         # ══════════════════════════════════════════
+         # Query 3: Hourly trend analysis using the LAG window function
+         # ══════════════════════════════════════════</span>
+<span class="ln">40</span>         cursor.<span class="fn">execute</span>(<span class="st">"""
+<span class="ln">41</span>             WITH hourly AS (          -- CTE (Common Table Expression) = a temporary named sub-query.
+                                         -- "hourly" is built first, then the main SELECT uses it like a table.
+                                         -- This keeps the query readable: define the hourly roll-up once, use it below.
+<span class="ln">42</span>                 -- Minute-level rows are rolled up into hourly buckets.
+                 -- SUBSTR("2026-01-01 10:05:00", 1, 13) → "2026-01-01 10" (the hour prefix).
+                 -- All minutes within the same hour share the same hour_slot value.
+<span class="ln">43</span>                 SELECT
+<span class="ln">44</span>                     product,
+<span class="ln">45</span>                     SUBSTR(window_start, 1, 13) AS hour_slot,  -- Extract the hour prefix as a text label
+                                                                   -- e.g. "2026-01-01 10" represents the 10:00 hour
+<span class="ln">46</span>                     SUM(purchases) + SUM(views) AS score        -- Activity score for this product this hour.
+                                                                   -- Higher score = more user engagement (views + purchases combined)
+<span class="ln">47</span>                 FROM product_metrics
+<span class="ln">48</span>                 GROUP BY product, hour_slot   -- One row per (product × hour) combination
+<span class="ln">49</span>             )
+<span class="ln">50</span>             SELECT
+<span class="ln">51</span>                 product,
+<span class="ln">52</span>                 hour_slot,
+<span class="ln">53</span>                 score,
+<span class="ln">54</span>                 LAG(score) OVER (          -- LAG() is a window function: it looks back one row in the ordered window.
+                                             -- For each row it returns the score from the PREVIOUS hour_slot.
+                                             -- The first row for each product has no previous row → returns NULL.
+<span class="ln">55</span>                     PARTITION BY product   -- Restart the LAG window for each product independently.
+                                             -- Without PARTITION BY, LAG would compare Samsung's hour to Apple's previous hour.
+<span class="ln">56</span>                     ORDER BY hour_slot     -- Order rows chronologically within each product's partition.
+                                             -- LAG looks at the row with the immediately preceding hour_slot.
+<span class="ln">57</span>                 ) AS prev_score,           -- The result: the score value from the previous hour for this product
+<span class="ln">58</span>                 CASE
+<span class="ln">59</span>                     WHEN prev_score IS NULL THEN 'NEW'         -- First hour ever for this product — no previous data to compare
+<span class="ln">60</span>                     WHEN score > prev_score THEN 'INCREASING'  -- This hour's activity is higher than last hour → trending up
+<span class="ln">61</span>                     WHEN score < prev_score THEN 'DECREASING'  -- This hour's activity is lower → trending down
+<span class="ln">62</span>                     ELSE                       'STABLE'        -- Exactly equal score — no change in engagement
+<span class="ln">63</span>                 END AS trend
+<span class="ln">64</span>             FROM hourly
+<span class="ln">65</span>             WHERE prev_score IS NOT NULL   -- Filter out the first row of each product (prev_score is NULL there).
+                                             -- These rows have no meaningful trend — there's nothing to compare to.
+<span class="ln">66</span>             LIMIT 10
+<span class="ln">67</span>         """</span>)
+<span class="ln">68</span>         print(<span class="st">"\\n=== PRODUCT TRENDS ==="</span>)
+<span class="ln">69</span>         <span class="kw">for</span> row <span class="kw">in</span> cursor.<span class="fn">fetchall</span>():
+<span class="ln">70</span>             print(<span class="fn">f</span><span class="st">"{row['product']:20s}  {row['hour_slot']}  trend={row['trend']}"</span>)
+<span class="ln">71</span>             <span class="cm"># ↑ Example output line: "Samsung (1004856)    2026-01-01 10  trend=INCREASING"
+            #   :20s left-justifies the product name in a 20-char wide column for aligned output.</span>
+<span class="ln">72</span>
+<span class="cm"># ══════════════════════════════════════════════════════
+#  Script entry point
+# ══════════════════════════════════════════════════════</span>
+<span class="ln">73</span> <span class="kw">if</span> __name__ == <span class="st">"__main__"</span>:
+<span class="ln">74</span>     <span class="cm"># ↑ __name__ is "__main__" only when the file is run directly: python analysis.py
+    #   If another script does "import analysis", __name__ would be "analysis" (not "__main__"),
+    #   so analyze() would NOT run automatically — the importing script controls when to call it.</span>
+<span class="ln">76</span>     <span class="fn">analyze</span>()</pre>
+      </div>
+    </div>
+
+    <!-- SQLite Table -->
+    <div class="section">
+      <div class="section-label">🗃️ جدول product_metrics — كل column وأهميتها</div>
+      <div style="border-radius:10px; overflow:hidden; border:1px solid var(--border)">
+        <table class="cols-table">
+          <thead>
+            <tr>
+              <th>Column</th>
+              <th>النوع</th>
+              <th>المعنى والأهمية</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="col-name">window_start</td>
+              <td class="col-type">TEXT</td>
+              <td>بداية الـ time window — مثال: <code>2026-12-06 10:00:00</code>. بيحدد إيه الدقيقة اللي الـ events دي حصلت فيها</td>
+            </tr>
+            <tr>
+              <td class="col-name">window_end</td>
+              <td class="col-type">TEXT</td>
+              <td>نهاية الـ time window — دايماً window_start + دقيقة واحدة بالظبط</td>
+            </tr>
+            <tr>
+              <td class="col-name">product</td>
+              <td class="col-type">TEXT</td>
+              <td>اسم المنتج — مثال: <code>Samsung (1234567)</code>. الوحدة الأساسية للتحليل</td>
+            </tr>
+            <tr>
+              <td class="col-name">views</td>
+              <td class="col-type">INTEGER</td>
+              <td>كام مرة اتشاف المنتج في الدقيقة دي</td>
+            </tr>
+            <tr>
+              <td class="col-name">cart_adds</td>
+              <td class="col-type">INTEGER</td>
+              <td>كام مرة اتضاف للسلة في الدقيقة دي</td>
+            </tr>
+            <tr>
+              <td class="col-name">purchases</td>
+              <td class="col-type">INTEGER</td>
+              <td>كام مرة اتشرى في الدقيقة دي</td>
+            </tr>
+            <tr>
+              <td class="col-name">abandoned_carts</td>
+              <td class="col-type">INTEGER</td>
+              <td><code>cart_adds - purchases</code> — السلات اللي اتضافت بس ما اتشرتش</td>
+            </tr>
+            <tr>
+              <td class="col-name">conversion_rate_pct</td>
+              <td class="col-type">REAL</td>
+              <td><code>(purchases / views) × 100</code> — نسبة المشاهدين اللي اشتروا فعلاً</td>
+            </tr>
+            <tr>
+              <td class="col-name">total_revenue</td>
+              <td class="col-type">REAL</td>
+              <td>مجموع الإيرادات من المشتريات في الدقيقة دي</td>
+            </tr>
+            <tr>
+              <td class="col-name">pipeline_stage</td>
+              <td class="col-type">TEXT</td>
+              <td>دايماً <code>"cleaned"</code> — بيأكد إن البيانات مرت بـ NiFi ETL</td>
+            </tr>
+            <tr>
+              <td class="col-name">processed_at</td>
+              <td class="col-type">TEXT</td>
+              <td>الوقت اللي NiFi عالج فيه البيانات — مش وقت الـ event الأصلي</td>
+            </tr>
+            <tr>
+              <td class="col-name">source_system</td>
+              <td class="col-type">TEXT</td>
+              <td>دايماً <code>"nifi-etl"</code> — علشان نعرف جت البيانات منين لو ضفنا sources تانية مستقبلاً</td>
+            </tr>
+            <tr style="background:#fefce8">
+              <td class="col-name">PRIMARY KEY</td>
+              <td class="col-type"><span class="pk-badge">🔑 KEY</span></td>
+              <td><code>(window_start, product)</code> — مجموع الوقت + المنتج لازم يكون unique. ده اللي بيخلي INSERT OR REPLACE يشتغل صح</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">❓ أسئلة متوقعة</div>
+      <div class="qa-list">
+        <div class="qa-item">
+          <div class="qa-q">ليه الـ PRIMARY KEY هو (window_start, product) مش column واحدة؟</div>
+          <div class="qa-a">لأن كل منتج ممكن يكون ليه أكتر من row في أوقات مختلفة. Samsung في الساعة 10:00 row، وSamsung في الساعة 10:01 row تانية. اللي بيميز كل row بشكل فريد هو combination من الوقت والمنتج مع بعض.</div>
+        </div>
+        <div class="qa-item">
+          <div class="qa-q">ليه بنعمل <code>SUM(purchases)</code> في Query 1 ومش بناخد الـ purchases مباشرة؟</div>
+          <div class="qa-a">Spark بيخزن كل دقيقة كـ row منفصلة. يعني لو Samsung اتباع 5 مرات في 10:01 و3 مرات في 10:02 — هيبقى عندنا rowين. علشان نجيب الإجمالي لازم نعمل SUM على كل الـ rows.</div>
+        </div>
+        <div class="qa-item">
+          <div class="qa-q">إيه الفرق بين <code>WHERE</code> و<code>HAVING</code>؟</div>
+          <div class="qa-a">WHERE بيفلتر الـ rows قبل الـ GROUP BY. HAVING بيفلتر بعد الـ GROUP BY. هنا محتاجين HAVING abandoned > 0 علشان الـ abandoned column بيتعمل بعد الـ grouping — مش موجود قبله.</div>
+        </div>
+        <div class="qa-item">
+          <div class="qa-q">إيه معنى <code>LAG()</code> وعلاش استخدمناه؟</div>
+          <div class="qa-a">LAG بيجيبلك قيمة الـ row اللي قبلك في نفس الـ group. PARTITION BY product معناها كل منتج لوحده. بكده Samsung في الساعة 11 بتعرف إن الساعة 10 كان score كام — لو score الـ 11 أكبر نقول INCREASING، لو أصغر DECREASING.</div>
+        </div>
+        <div class="qa-item">
+          <div class="qa-q">ليه <code>substr(window_start, 1, 13)</code>؟</div>
+          <div class="qa-a">الـ window_start بيتخزن بالشكل ده: "2026-12-06 10:30:00". لو جمعنا بالدقيقة، كل دقيقة هيبقى ليها row — صعب نشوف trend. لو جمعنا بالساعة بناخد أول 13 حرف: "2026-12-06 10" — ده بيخلينا نشوف trend أوضح.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-label">🗣️ ممكن تقول في المناقشة</div>
+      <div class="speech-block">
+        <p>أنا مسؤول عن آخر خطوتين — الـ database وإجابة الأسئلة البيزنيس. الـ database اسمه ecommerce_analytics.db فيه جدول product_metrics. Spark بيكتب فيه كل دقيقة row لكل منتج — فيها views وcart_adds وpurchases وrevenue وabandoned_carts وconversion_rate. الـ PRIMARY KEY هو (window_start, product) مع بعض علشان نفس المنتج في نفس الدقيقة ما يتكررش. بعدين في analysis.py عندنا 3 queries: الأولى Top Selling بـ SUM على كل الـ windows. التانية Abandoned Carts بـ HAVING مش WHERE علشان الـ column ده بيتعمل بعد الـ GROUP BY. التالتة والأصعب Trend Analysis بـ LAG Window Function — بياخد score كل ساعة ويقارنه بالساعة اللي قبلها ويقول INCREASING أو DECREASING أو STABLE.</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div style="text-align:center; color:#94a3b8; font-size:13px; margin-top:16px; max-width:860px; margin-left:auto; margin-right:auto;">
+  E-Commerce Real-Time Analytics Pipeline — Discussion Guide
+</div>
+
+</body>
+</html>
